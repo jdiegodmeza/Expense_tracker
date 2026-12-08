@@ -39,6 +39,7 @@ Codespaces es una computadora en la nube de GitHub que se maneja desde el navega
    ```
 4. Aparecerá un aviso **"Your application running on port 5173 is available"**. Toca **Open in Browser**.
    - Si no aparece: pestaña **Ports** (junto a Terminal) › en el puerto **5173** toca el ícono 🌐 (Open in Browser).
+   - La app se sirve por HTTPS. Si la dirección muestra un error ("Bad Request" o página en blanco), en la pestaña **Ports** mantén presionado (o clic derecho) el puerto **5173** › **Change Port Protocol** › **HTTPS**, y ábrela de nuevo.
 5. Se abre una dirección parecida a `https://xxxx-5173.app.github.dev`. **Esa es tu app.** Puedes abrirla en el celular aunque hayas creado el Codespace desde otro dispositivo (te pedirá iniciar sesión en GitHub).
 
 ### 3. Al terminar
@@ -77,14 +78,27 @@ npm run dev -- --host
 ```
 Verás algo así:
 ```
-  ➜  Local:   http://localhost:5173/
-  ➜  Network: http://192.168.1.45:5173/
+  ➜  Local:   https://localhost:5173/
+  ➜  Network: https://192.168.1.45:5173/
 ```
+La app se sirve por **HTTPS** con un certificado de prueba (autofirmado). Hace falta HTTPS para que el celular permita las funciones de PWA (Service Worker, instalación) y otras como `crypto.randomUUID`.
 
 ### 4. Abrirla en el celular
 1. Conecta el celular a **la misma red Wi-Fi** que la computadora.
-2. En Chrome del celular, escribe la dirección de **Network** (ej. `http://192.168.1.45:5173`).
-3. Si no carga:
+2. En Chrome del celular, escribe la dirección de **Network** **con `https://`** (ej. `https://192.168.1.45:5173`).
+3. **Acepta el certificado** (solo la primera vez):
+   1. Chrome muestra **"La conexión no es privada"** (`NET::ERR_CERT_AUTHORITY_INVALID`). Es normal: el certificado lo creó tu propia computadora, no una autoridad reconocida.
+   2. Toca **Configuración avanzada** (o **Avanzado**).
+   3. Toca **Acceder a 192.168.x.x (sitio no seguro)**.
+   4. La app carga. En la barra de direcciones verás "No seguro" tachado en rojo: es esperado en pruebas; la conexión igual va cifrada y la página cuenta como contexto seguro.
+   - El certificado se guarda en `node_modules/.vite/basic-ssl` y dura 30 días. Si lo borras o reinstalas, Chrome volverá a preguntar.
+4. Abre siempre la misma dirección (IP y puerto); los datos que registres quedan asociados a ella.
+
+> **Límite del certificado de prueba:** con un certificado aceptado a mano, Chrome deja usar la app (incluido `crypto.randomUUID`), pero **no registra el Service Worker**, así que no se puede probar el modo sin conexión ni la instalación como app. Para probar eso:
+> - **Codespaces (Opción A):** su dirección `https://…app.github.dev` tiene un certificado válido.
+> - **Chrome con una excepción:** en el celular abre `chrome://flags`, busca **"Insecure origins treated as secure"**, actívalo (*Enabled*), escribe `http://192.168.x.x:5173` (tu IP) y toca **Relaunch**. Luego arranca sin HTTPS con `npm run dev:http` y abre esa dirección `http://`.
+> - **Versión publicada** en GitHub Pages (Fase 5): tiene HTTPS válido.
+5. Si no carga:
    - Revisa que estén en la misma Wi-Fi (no en datos móviles).
    - En Windows, acepta el aviso del **Firewall** para Node.js ("Redes privadas"), o búscalo en *Firewall de Windows › Permitir una aplicación*.
    - Algunas redes (oficinas, hoteles) bloquean la conexión entre equipos: usa la Opción A.
@@ -166,7 +180,8 @@ Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Ya
 |---|---|
 | `npm: command not found` | Instala Node.js y abre una terminal nueva. |
 | Windows: *"No se puede cargar el archivo ...npm.ps1 porque la ejecución de scripts está deshabilitada"* | PowerShell bloquea scripts. Opción rápida: usa `npm.cmd` en vez de `npm` (ej. `npm.cmd run dev -- --host`) o abre el **Símbolo del sistema** (cmd) en vez de PowerShell. Solución permanente: en PowerShell ejecuta `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde **S** y abre una terminal nueva. |
-| El celular no abre la dirección "Network" | Misma Wi-Fi, permiso del firewall, o usa Codespaces. |
+| El celular no abre la dirección "Network" | Usa `https://` (no `http://`), misma Wi-Fi, permiso del firewall, o usa Codespaces. |
+| "La conexión no es privada" | Es el certificado de prueba: **Configuración avanzada › Acceder a … (sitio no seguro)**. Ver Opción B, paso 4. |
 | Los cambios nuevos no aparecen | Haz `git pull` en la rama y reinicia `npm run dev -- --host`. En Codespaces, detén la app (Ctrl + C) y ejecuta `git pull` en la terminal. |
 | "No se pudo leer la imagen" | La primera lectura necesita internet para descargar los idiomas. Revisa la conexión y vuelve a intentar. |
 | La lectura es mala | Usa capturas en vez de fotos; en boletas, buena luz, papel plano y el TOTAL completo. |

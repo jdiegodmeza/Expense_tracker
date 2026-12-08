@@ -20,7 +20,7 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 
 ```bash
 npm install
-npm run dev        # servidor de desarrollo en http://localhost:5173
+npm run dev        # servidor de desarrollo en https://localhost:5173 (y en la red local)
 npm test           # pruebas de la lógica (periodos, feriados, saldos, lectura de capturas)
 npm run build      # versión de producción en dist/
 ```
@@ -32,8 +32,8 @@ npm run build      # versión de producción en dist/
 Resumen:
 
 1. La computadora y el celular deben estar en la **misma red Wi-Fi**.
-2. Ejecuta `npm run dev -- --host`.
-3. Vite mostrará una línea `Network: http://192.168.x.x:5173/`. Abre esa dirección en Chrome del celular.
+2. Ejecuta `npm run dev`.
+3. Vite mostrará una línea `Network: https://192.168.x.x:5173/`. Abre esa dirección en Chrome del celular y acepta el aviso del certificado de prueba (**Configuración avanzada › Acceder a … (sitio no seguro)**).
 
 > Los datos que crees en esa dirección quedan en el navegador del celular asociados a esa dirección. Cuando despliegues la app tendrás que configurarla de nuevo (o usar el respaldo, en la Fase 4).
 
