@@ -6,6 +6,10 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   plugins: [react()],
+  server: {
+    // Permite abrir el servidor de desarrollo desde GitHub Codespaces (ver docs/COMO-PROBAR.md).
+    allowedHosts: ['.app.github.dev'],
+  },
   test: {
     environment: 'node',
   },

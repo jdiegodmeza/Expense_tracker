@@ -1,0 +1,172 @@
+# Cómo probar Mis Finanzas
+
+Esta guía explica cómo abrir la app en tu celular mientras aún no está publicada (eso llega en la Fase 5) y qué revisar en cada fase.
+
+Hay dos formas de correrla. Elige una:
+
+| | Opción A: GitHub Codespaces | Opción B: tu computadora |
+|---|---|---|
+| Necesitas | Solo el celular (o cualquier navegador) | Una computadora con Node.js |
+| Costo | Gratis (60 horas al mes en el plan gratuito) | Gratis |
+| Red | Cualquiera | Celular y computadora en la misma Wi-Fi |
+
+> **Importante sobre tus datos:** la app guarda todo en el navegador, asociado a la dirección donde la abriste. Lo que registres en estas pruebas **no** pasará a la versión publicada. Usa datos de ejemplo o datos de prueba.
+
+---
+
+## Opción A: GitHub Codespaces (sin computadora)
+
+Codespaces es una computadora en la nube de GitHub que se maneja desde el navegador.
+
+### 1. Crear el Codespace
+1. En Chrome del celular, entra a **https://github.com/jdiegodmeza/Expense_tracker** con tu cuenta iniciada.
+   - Tip: activa **"Sitio de escritorio"** en el menú ⋮ de Chrome; los botones se ven mejor.
+2. Cambia a la rama que quieres probar: toca el selector de rama (dice `main`) y elige **`claude/fase-2`** (incluye la Fase 1 y la Fase 2).
+   - Si ya uniste los pull requests, quédate en `main`.
+3. Toca el botón verde **`<> Code`** › pestaña **Codespaces** › **Create codespace on claude/fase-2**.
+4. Espera 1–2 minutos a que cargue el editor (VS Code en el navegador).
+
+### 2. Arrancar la app
+1. Abajo verás una **Terminal**. Si no aparece, menú ☰ › **Terminal** › **New Terminal**.
+2. Escribe y presiona Enter:
+   ```bash
+   npm install
+   ```
+   Tarda 1–2 minutos la primera vez.
+3. Luego:
+   ```bash
+   npm run dev -- --host
+   ```
+4. Aparecerá un aviso **"Your application running on port 5173 is available"**. Toca **Open in Browser**.
+   - Si no aparece: pestaña **Ports** (junto a Terminal) › en el puerto **5173** toca el ícono 🌐 (Open in Browser).
+5. Se abre una dirección parecida a `https://xxxx-5173.app.github.dev`. **Esa es tu app.** Puedes abrirla en el celular aunque hayas creado el Codespace desde otro dispositivo (te pedirá iniciar sesión en GitHub).
+
+### 3. Al terminar
+- El Codespace se apaga solo tras 30 minutos sin uso. Para volver: `<> Code` › **Codespaces** › toca el que ya creaste y repite el paso 2 (desde `npm run dev -- --host`).
+- Para no gastar horas: en **https://github.com/codespaces** puedes detenerlo (⋯ › **Stop codespace**) o borrarlo cuando ya no lo necesites.
+
+---
+
+## Opción B: tu computadora
+
+### 1. Instalar lo necesario (solo la primera vez)
+- **Node.js 20 o superior:** https://nodejs.org (versión "LTS").
+- **Git:** https://git-scm.com/downloads
+
+Para comprobar, abre una terminal (en Windows: "Símbolo del sistema" o "PowerShell") y escribe `node -v` y `git -v`. Ambos deben mostrar un número de versión.
+
+### 2. Descargar el proyecto
+```bash
+git clone https://github.com/jdiegodmeza/Expense_tracker.git
+cd Expense_tracker
+git checkout claude/fase-2
+npm install
+```
+Si ya lo descargaste antes, solo actualízalo:
+```bash
+cd Expense_tracker
+git fetch
+git checkout claude/fase-2
+git pull
+npm install
+```
+
+### 3. Arrancar la app
+```bash
+npm run dev -- --host
+```
+Verás algo así:
+```
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.1.45:5173/
+```
+
+### 4. Abrirla en el celular
+1. Conecta el celular a **la misma red Wi-Fi** que la computadora.
+2. En Chrome del celular, escribe la dirección de **Network** (ej. `http://192.168.1.45:5173`).
+3. Si no carga:
+   - Revisa que estén en la misma Wi-Fi (no en datos móviles).
+   - En Windows, acepta el aviso del **Firewall** para Node.js ("Redes privadas"), o búscalo en *Firewall de Windows › Permitir una aplicación*.
+   - Algunas redes (oficinas, hoteles) bloquean la conexión entre equipos: usa la Opción A.
+
+Para detener la app: en la terminal presiona **Ctrl + C**.
+
+---
+
+## Qué probar
+
+### Primer arranque
+- [ ] Aparece la pantalla de bienvenida "Mis Finanzas".
+- [ ] **Para explorar rápido:** toca **"Probar con datos de ejemplo"**. Se cargan 3 cuentas y ~5 meses de movimientos.
+- [ ] **Para probar el asistente:** toca **"Empezar configuración"**.
+
+### Fase 1: Asistente, cuentas y registro
+
+**Asistente (si elegiste "Empezar configuración")**
+- [ ] Paso 1: ya existe la cuenta **Efectivo**. Tócala y ponle un saldo.
+- [ ] Agrega tu cuenta sueldo (ej. "BCP Sueldo") y una cuenta de ahorro marcando **"Es cuenta de ahorro"**.
+- [ ] Paso 2: elige de qué cuenta descuenta la tarjeta de débito y a cuál está vinculado Yape.
+- [ ] Paso 3: revisa que la fecha de tu próximo pago sea el último día hábil del mes y elige la cuenta del sueldo.
+
+**Inicio**
+- [ ] Ves el saldo de cada cuenta, el **Disponible** y el **Ahorrado**.
+- [ ] Con las flechas ‹ › cambias de periodo. El de hoy debe ser **"Dic 2026"** (30/11/2026 – 30/12/2026).
+- [ ] El resumen muestra *Ingresos − Gastos = Disponible para ahorrar* y *Ya pasaste a ahorro*.
+- [ ] Hay un gráfico de dona por categoría y barras de los últimos 6 periodos.
+- [ ] **Ajustar saldo:** toca el enlace bajo una cuenta, escribe un saldo distinto y confirma. El saldo cambia, pero los ingresos y gastos del resumen **no**.
+
+**Registrar (botón + del centro)**
+- [ ] Registra un **gasto** con Yape: la cuenta se llena sola con la vinculada a Yape.
+- [ ] Cambia el método a **Tarjeta de débito**: la cuenta cambia sola.
+- [ ] Elige categoría **Bowling** y verifica que aparezcan sus subcategorías.
+- [ ] **Duplicados:** registra de nuevo el mismo monto, fecha y comercio. Debe aparecer el aviso "⚠️ Parece duplicado".
+- [ ] Registra una **Transferencia** de tu cuenta sueldo a la de ahorro. Debe decir "Transferencia a ahorro" y en Inicio sumarse a "Ya pasaste a ahorro", **no** a gastos.
+- [ ] **Guardar y otro** deja el formulario listo para el siguiente movimiento.
+
+**Historial**
+- [ ] Los movimientos aparecen agrupados por día.
+- [ ] Busca por texto (ej. "tottus").
+- [ ] Usa **Filtros**: tipo, cuenta, categoría, método y "Todos los periodos".
+- [ ] Toca un movimiento, cámbialo y guarda. Prueba también **Eliminar**.
+
+**Ajustes**
+- [ ] **Cuentas:** agrega, renombra, archiva y reordena (↑ ↓). Una cuenta archivada desaparece de Inicio.
+- [ ] **Categorías:** crea una categoría y una subcategoría; archiva una y comprueba que ya no aparece al registrar.
+- [ ] **Feriados:** revisa la lista del año, agrega un día no laborable y mira cómo cambian los "Días de pago".
+- [ ] **Vista de periodos:** cambia a *Mes calendario* y vuelve a Inicio (el periodo pasa a ser del 1 al 31).
+
+### Fase 2: Registro desde captura o foto
+
+Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Yape recibido**, una **constancia de transferencia** de tu banco y una **foto de una boleta**.
+
+1. Toca **+ › 📷 Desde foto › Elegir imagen o tomar foto**.
+2. La primera vez descarga el motor de lectura (~5 MB) y tarda un poco más. Las siguientes son más rápidas.
+3. Revisa la tarjeta **"Esto es lo que encontré"**:
+
+| Imagen | Qué debería detectar |
+|---|---|
+| Yape enviado | Monto, fecha, hora, nombre de la persona, método **Yape**, tipo **Gasto** |
+| Yape recibido | Igual, pero tipo **Ingreso** |
+| Transferencia | Monto transferido (no la comisión), fecha, hora, destinatario, método **Transferencia** |
+| Boleta | El **TOTAL** (no el subtotal, IGV ni vuelto), fecha, hora y nombre del comercio |
+
+4. Toca **Revisar y guardar →**: el formulario se abre prellenado. Corrige lo necesario y guarda.
+5. Sube una captura de un comercio que ya registraste antes: la **categoría debe sugerirse sola**.
+
+**Si algo sale mal:** abre **"Ver texto leído"**, copia el texto y envíalo (puedes borrar datos sensibles como números de operación). Con eso se ajusta el lector para los formatos de tu banco.
+
+### Empezar de cero
+**Ajustes › Datos › Borrar todos los datos.** Vuelve al asistente inicial.
+
+---
+
+## Problemas comunes
+
+| Problema | Solución |
+|---|---|
+| `npm: command not found` | Instala Node.js y abre una terminal nueva. |
+| El celular no abre la dirección "Network" | Misma Wi-Fi, permiso del firewall, o usa Codespaces. |
+| Los cambios nuevos no aparecen | Haz `git pull` en la rama y reinicia `npm run dev -- --host`. En Codespaces, detén la app (Ctrl + C) y ejecuta `git pull` en la terminal. |
+| "No se pudo leer la imagen" | La primera lectura necesita internet para descargar los idiomas. Revisa la conexión y vuelve a intentar. |
+| La lectura es mala | Usa capturas en vez de fotos; en boletas, buena luz, papel plano y el TOTAL completo. |
+| Pantalla en blanco | Recarga la página. Si sigue, envía una captura de la consola (en la computadora: F12 › Console). |

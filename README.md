@@ -27,6 +27,10 @@ npm run build      # versión de producción en dist/
 
 ### Probar en tu celular (antes de desplegar)
 
+👉 **Guía completa paso a paso, con lista de cosas por revisar: [docs/COMO-PROBAR.md](docs/COMO-PROBAR.md)** (incluye cómo hacerlo solo con el celular usando GitHub Codespaces).
+
+Resumen:
+
 1. La computadora y el celular deben estar en la **misma red Wi-Fi**.
 2. Ejecuta `npm run dev -- --host`.
 3. Vite mostrará una línea `Network: http://192.168.x.x:5173/`. Abre esa dirección en Chrome del celular.
