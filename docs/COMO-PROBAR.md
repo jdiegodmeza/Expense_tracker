@@ -165,6 +165,7 @@ Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Ya
 | Problema | Solución |
 |---|---|
 | `npm: command not found` | Instala Node.js y abre una terminal nueva. |
+| Windows: *"No se puede cargar el archivo ...npm.ps1 porque la ejecución de scripts está deshabilitada"* | PowerShell bloquea scripts. Opción rápida: usa `npm.cmd` en vez de `npm` (ej. `npm.cmd run dev -- --host`) o abre el **Símbolo del sistema** (cmd) en vez de PowerShell. Solución permanente: en PowerShell ejecuta `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde **S** y abre una terminal nueva. |
 | El celular no abre la dirección "Network" | Misma Wi-Fi, permiso del firewall, o usa Codespaces. |
 | Los cambios nuevos no aparecen | Haz `git pull` en la rama y reinicia `npm run dev -- --host`. En Codespaces, detén la app (Ctrl + C) y ejecuta `git pull` en la terminal. |
 | "No se pudo leer la imagen" | La primera lectura necesita internet para descargar los idiomas. Revisa la conexión y vuelve a intentar. |
