@@ -1,1 +1,62 @@
-# Expense_tracker
+# Mis Finanzas 💸
+
+App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN), pensada para usarse desde un celular Android con Chrome. Todos los datos se guardan **solo en tu dispositivo** (IndexedDB). No hay servidor ni APIs de pago.
+
+## Estado
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Configuración inicial, cuentas, registro manual, categorías, historial y resumen | ✅ |
+| 2 | Registro desde captura o foto (OCR con Tesseract.js) | ⏳ |
+| 3 | Ahorro, metas y lista de deseos | ⏳ |
+| 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | ⏳ |
+| 5 | PWA instalable y despliegue | ⏳ |
+
+## Requisitos
+
+- [Node.js](https://nodejs.org) 20 o superior.
+
+## Correr el proyecto
+
+```bash
+npm install
+npm run dev        # servidor de desarrollo en http://localhost:5173
+npm test           # pruebas de la lógica (periodos, feriados, saldos)
+npm run build      # versión de producción en dist/
+```
+
+### Probar en tu celular (antes de desplegar)
+
+1. La computadora y el celular deben estar en la **misma red Wi-Fi**.
+2. Ejecuta `npm run dev -- --host`.
+3. Vite mostrará una línea `Network: http://192.168.x.x:5173/`. Abre esa dirección en Chrome del celular.
+
+> Los datos que crees en esa dirección quedan en el navegador del celular asociados a esa dirección. Cuando despliegues la app tendrás que configurarla de nuevo (o usar el respaldo, en la Fase 4).
+
+## Cómo funciona
+
+- **Montos** en céntimos (enteros) para evitar errores de redondeo. Se muestran como `S/ 1,234.50`.
+- **Fechas** en hora de Lima, mostradas como dd/mm/aaaa.
+- **Periodo de pago**: desde el último día hábil de un mes (lunes a viernes, sin feriados) hasta el día anterior al último día hábil del mes siguiente. Se nombra por el mes que financia: el periodo que empieza el 30/11/2026 es "Dic 2026". En Ajustes se puede cambiar a mes calendario.
+- **Feriados de Perú**: se generan solos (fijos + Jueves y Viernes Santo). Los días no laborables decretados se agregan en Ajustes › Feriados.
+- **Saldo de una cuenta** = saldo inicial + ingresos − gastos ± transferencias ± ajustes. Los movimientos con fecha anterior a la del saldo inicial no afectan el saldo.
+- **Transferencias** (incluidas las de ahorro) y **ajustes de saldo** no cuentan como gasto ni ingreso.
+
+## Estructura
+
+```
+src/
+├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
+├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados
+├─ components/  componentes reutilizables (formularios, hojas, navegación)
+├─ features/    pantallas: onboarding, dashboard, register, history, settings
+└─ hooks.ts     lectura reactiva de la base de datos
+```
+
+## Datos de ejemplo
+
+En la primera pantalla toca **"Probar con datos de ejemplo"**, o en **Ajustes › Datos › Cargar datos de ejemplo**. Esto **borra** lo que tengas. Para empezar de cero: **Ajustes › Borrar todos los datos**.
+
+## Despliegue e instalación en Android
+
+Se completa en la Fase 5 (GitHub Pages con GitHub Actions).

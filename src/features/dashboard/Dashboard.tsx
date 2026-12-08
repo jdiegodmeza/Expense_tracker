@@ -1,0 +1,145 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { AdjustBalance } from '../../components/AdjustBalance';
+import { PeriodSwitcher } from '../../components/PeriodSwitcher';
+import { Empty, Money, PageHeader } from '../../components/ui';
+import type { Account } from '../../db/types';
+import { computeTotals } from '../../domain/balances';
+import { formatMoney } from '../../domain/money';
+import { lastPeriods } from '../../domain/periods';
+import { expenseByCategory, summarize } from '../../domain/summary';
+import {
+  useAccountMap, useAccounts, useCategoryMap, useHolidaySet, usePeriod, useSettings, useTransactions,
+} from '../../hooks';
+
+// Paleta para el gráfico de dona (se repite si hay más categorías).
+export const CHART_COLORS = ['#0f766e', '#f59e0b', '#6366f1', '#ef4444', '#10b981', '#ec4899', '#0ea5e9', '#a855f7', '#84cc16', '#f97316'];
+
+export function Dashboard() {
+  const accounts = useAccounts();
+  const accountMap = useAccountMap();
+  const categoryMap = useCategoryMap();
+  const txs = useTransactions();
+  const settings = useSettings();
+  const hol = useHolidaySet();
+  const { period } = usePeriod();
+  const [adjusting, setAdjusting] = useState<Account | null>(null);
+
+  const totals = useMemo(() => (accounts && txs ? computeTotals(accounts, txs) : null), [accounts, txs]);
+  const summary = useMemo(() => (txs && period ? summarize(txs, period, accountMap) : null), [txs, period, accountMap]);
+  const byCat = useMemo(() => (txs && period ? expenseByCategory(txs, period, categoryMap) : []), [txs, period, categoryMap]);
+  const history = useMemo(() => {
+    if (!txs || !period || !settings || !hol) return [];
+    return lastPeriods(period, 6, settings.periodMode, hol).map((p) => {
+      const s = summarize(txs, p, accountMap);
+      return { name: p.label.slice(0, 3), Ingresos: s.income / 100, Gastos: s.expense / 100 };
+    });
+  }, [txs, period, settings, hol, accountMap]);
+
+  if (!accounts || !totals || !summary || !period) return null;
+
+  return (
+    <div className="page">
+      <PageHeader title="Inicio" />
+
+      {/* Saldos por cuenta */}
+      <section className="card">
+        <div className="totals">
+          <div><small>Disponible</small><Money cents={totals.available} className="big" /></div>
+          <div><small>Ahorrado</small><Money cents={totals.saved} className="big savings" /></div>
+        </div>
+        <ul className="list">
+          {accounts.map((a) => (
+            <li key={a.id}>
+              <div className="grow">
+                <strong>{a.name}</strong>{a.isSavings && <span className="tag">Ahorro</span>}
+                <button className="link small block" style={{ padding: 0 }} onClick={() => setAdjusting(a)}>Ajustar saldo</button>
+              </div>
+              <Money cents={totals.byAccount.get(a.id) ?? 0} colored={(totals.byAccount.get(a.id) ?? 0) < 0} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <PeriodSwitcher />
+
+      {/* Resumen del periodo */}
+      <section className="card">
+        <div className="summary-grid">
+          <div><small>Ingresos</small><Money cents={summary.income} className="pos" /></div>
+          <div><small>Gastos</small><Money cents={summary.expense} className="neg" /></div>
+        </div>
+        <div className="summary-line">
+          <span>Ingresos − Gastos = <strong>Disponible para ahorrar</strong></span>
+          <Money cents={summary.available} colored className="big" />
+        </div>
+        <div className="summary-line">
+          <span>Ya pasaste a ahorro</span>
+          <Money cents={summary.toSavings} className="savings" />
+        </div>
+        {summary.fromSavings > 0 && (
+          <div className="summary-line"><span>Retiraste de ahorro</span><Money cents={summary.fromSavings} /></div>
+        )}
+        {summary.available > 0 && summary.available > summary.netSavings && (
+          <p className="muted small">Te quedan {formatMoney(summary.available - summary.netSavings)} por pasar a ahorro en este periodo.</p>
+        )}
+      </section>
+
+      {/* Gasto por categoría */}
+      <section className="card">
+        <h3>Gasto por categoría</h3>
+        {byCat.length === 0 ? <Empty>Sin gastos en este periodo.</Empty> : (
+          <>
+            <div style={{ width: '100%', height: 220 }}>
+              <ResponsiveContainer>
+                <PieChart>
+                  <Pie data={byCat.map((c) => ({ name: c.name, value: c.amount / 100 }))} dataKey="value" nameKey="name"
+                    innerRadius="55%" outerRadius="90%" paddingAngle={1} isAnimationActive={false}>
+                    {byCat.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <ul className="legend">
+              {byCat.map((c, i) => (
+                <li key={c.categoryId}>
+                  <span className="dot" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />
+                  <span className="grow">{c.icon} {c.name}</span>
+                  <small className="muted">{Math.round((c.amount / summary.expense) * 100)}%</small>
+                  <Money cents={c.amount} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      {/* Evolución últimos 6 periodos */}
+      <section className="card">
+        <h3>Últimos 6 periodos</h3>
+        <div style={{ width: '100%', height: 220 }}>
+          <ResponsiveContainer>
+            <BarChart data={history} margin={{ left: -10, right: 4 }}>
+              <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
+              <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
+              <Legend />
+              <Bar dataKey="Ingresos" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="Gastos" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      <section className="card muted small">
+        Próximos pagos y metas de ahorro aparecerán aquí en las siguientes fases. <Link to="/historial">Ver historial →</Link>
+      </section>
+
+      {adjusting && (
+        <AdjustBalance account={adjusting} current={totals.byAccount.get(adjusting.id) ?? 0} onClose={() => setAdjusting(null)} />
+      )}
+    </div>
+  );
+}
