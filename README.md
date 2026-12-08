@@ -7,7 +7,7 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Configuración inicial, cuentas, registro manual, categorías, historial y resumen | ✅ |
-| 2 | Registro desde captura o foto (OCR con Tesseract.js) | ⏳ |
+| 2 | Registro desde captura o foto (OCR con Tesseract.js) | ✅ |
 | 3 | Ahorro, metas y lista de deseos | ⏳ |
 | 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | ⏳ |
 | 5 | PWA instalable y despliegue | ⏳ |
@@ -21,7 +21,7 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 ```bash
 npm install
 npm run dev        # servidor de desarrollo en http://localhost:5173
-npm test           # pruebas de la lógica (periodos, feriados, saldos)
+npm test           # pruebas de la lógica (periodos, feriados, saldos, lectura de capturas)
 npm run build      # versión de producción en dist/
 ```
 
@@ -42,11 +42,23 @@ npm run build      # versión de producción en dist/
 - **Saldo de una cuenta** = saldo inicial + ingresos − gastos ± transferencias ± ajustes. Los movimientos con fecha anterior a la del saldo inicial no afectan el saldo.
 - **Transferencias** (incluidas las de ahorro) y **ajustes de saldo** no cuentan como gasto ni ingreso.
 
+## Registro desde captura o foto (OCR)
+
+En **Registrar › 📷 Desde foto** subes una captura de Yape, de una transferencia o una foto de boleta. La app:
+
+1. Preprocesa la imagen en el celular (agranda, escala de grises, contraste e inversión si el fondo es oscuro).
+2. Lee el texto con Tesseract.js (español + inglés).
+3. Detecta monto, fecha, hora, comercio o persona, método (Yape / transferencia / débito) y si es ingreso ("Te yapearon").
+4. Abre el formulario prellenado para que revises antes de guardar. Si ya registraste antes a ese comercio, sugiere su categoría.
+
+La imagen **no se guarda**. Los archivos del OCR (motor y modelos `spa` y `eng`, ~5 MB descargados una vez) se copian a `public/ocr/` desde `node_modules` al correr `npm run dev` o `npm run build` (script `scripts/copy-ocr-assets.mjs`), así no dependen de ningún servicio externo.
+
 ## Estructura
 
 ```
 src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
+├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
 ├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados
 ├─ components/  componentes reutilizables (formularios, hojas, navegación)
 ├─ features/    pantallas: onboarding, dashboard, register, history, settings

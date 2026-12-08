@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Field, MoneyInput, PageHeader, Segmented } from '../../components/ui';
 import { db, newId } from '../../db/db';
 import { METHOD_LABEL, type Account, type PaymentMethod, type Settings, type Transaction, type TxType } from '../../db/types';
 import { TRANSFER_KIND_LABEL, transferKind } from '../../domain/balances';
 import { formatDate, todayISO } from '../../domain/dates';
-import { findDuplicates } from '../../domain/duplicates';
+import { findDuplicates, normalizeName } from '../../domain/duplicates';
 import { formatMoney } from '../../domain/money';
 import { useAccountMap, useAccounts, useCategories, useSettings, useTransactions } from '../../hooks';
 import { AccountSelect } from '../onboarding/Onboarding';
@@ -83,6 +83,22 @@ export function TxForm() {
     for (const t of allTxs ?? []) if (t.counterparty) set.add(t.counterparty);
     return [...set].slice(0, 200);
   }, [allTxs]);
+
+  // Si ya registré antes a este comercio/persona, sugerir su última categoría.
+  const suggestCategory = (name: string) => {
+    if (!draft || draft.type === 'transferencia' || draft.categoryId || !name.trim()) return;
+    const n = normalizeName(name);
+    const prev = allTxs?.find((t) => t.type === draft.type && t.categoryId && normalizeName(t.counterparty) === n);
+    if (prev) setDraft((d) => (d && !d.categoryId ? { ...d, categoryId: prev.categoryId!, subcategoryId: prev.subcategoryId ?? '' } : d));
+  };
+
+  // Con datos prellenados (foto), sugerir la categoría una sola vez al cargar.
+  const suggested = useRef(false);
+  useEffect(() => {
+    if (suggested.current || !prefill || !draft || !allTxs) return;
+    suggested.current = true;
+    suggestCategory(draft.counterparty);
+  });
 
   if (!draft || !settings || !accounts || !categories) return null;
 
@@ -247,7 +263,8 @@ export function TxForm() {
         )}
 
         <Field label={draft.type === 'ingreso' ? 'De quién (persona o empresa)' : draft.type === 'gasto' ? 'Comercio o persona' : 'Referencia (opcional)'}>
-          <input value={draft.counterparty} onChange={(e) => set('counterparty', e.target.value)} list="counterparties" placeholder="Ej. Tottus" />
+          <input value={draft.counterparty} onChange={(e) => set('counterparty', e.target.value)} onBlur={(e) => suggestCategory(e.target.value)}
+            list="counterparties" placeholder="Ej. Tottus" />
           <datalist id="counterparties">{counterpartyOptions.map((c) => <option key={c} value={c} />)}</datalist>
         </Field>
         <Field label="Nota (opcional)">

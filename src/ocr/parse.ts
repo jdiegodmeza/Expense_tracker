@@ -1,0 +1,185 @@
+import type { PaymentMethod } from '../db/types';
+import { isoOf, todayISO } from '../domain/dates';
+
+/**
+ * Lee el texto que devuelve el OCR e intenta detectar monto, fecha, hora,
+ * comercio/persona, método y tipo. Todo es una "mejor suposición": el usuario
+ * siempre revisa el formulario antes de guardar.
+ */
+export interface OcrResult {
+  amount?: number;      // céntimos
+  date?: string;        // aaaa-mm-dd
+  time?: string;        // hh:mm (24 h)
+  counterparty?: string;
+  method?: PaymentMethod;
+  type?: 'gasto' | 'ingreso';
+}
+
+const MONTHS: Record<string, number> = {
+  ene: 1, enero: 1, jan: 1, feb: 2, febrero: 2, mar: 3, marzo: 3, abr: 4, abril: 4, apr: 4,
+  may: 5, mayo: 5, jun: 6, junio: 6, jul: 7, julio: 7, ago: 8, agosto: 8, aug: 8,
+  set: 9, sep: 9, sept: 9, setiembre: 9, septiembre: 9, oct: 10, octubre: 10,
+  nov: 11, noviembre: 11, dic: 12, diciembre: 12, dec: 12,
+};
+
+/** Normaliza un número leído por OCR ("1,234.50", "1.234,50", "25", "25 . 90") a céntimos. */
+export function numberToCents(raw: string): number | null {
+  let s = raw.replace(/\s/g, '').replace(/[oO]/g, '0');
+  if (!/\d/.test(s)) return null;
+  const lastDot = s.lastIndexOf('.');
+  const lastComma = s.lastIndexOf(',');
+  const sep = Math.max(lastDot, lastComma);
+  if (sep >= 0 && s.length - sep - 1 === 2) {
+    // El último separador seguido de 2 dígitos es el decimal.
+    s = s.slice(0, sep).replace(/[.,]/g, '') + '.' + s.slice(sep + 1);
+  } else {
+    s = s.replace(/[.,]/g, '');
+  }
+  const v = Math.round(parseFloat(s) * 100);
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
+// "S/", "S/.", y lecturas típicas del OCR: "SI", "S1", "5/", "S|", "s/"
+const CURRENCY = String.raw`(?:S\s*\/\s*\.?|S\.\/|S[I1l|]\s|5\s*\/|PEN|soles)`;
+const NUMBER = String.raw`(\d{1,3}(?:[.,\s]\d{3})*(?:\s?[.,]\s?\d{2})?|\d+(?:\s?[.,]\s?\d{2})?)`;
+const AMOUNT_RE = new RegExp(`${CURRENCY}\\s*${NUMBER}`, 'gi');
+const TOTAL_KEYWORDS = /(total\s*a\s*pagar|importe\s*total|^\s*total\b|monto\s*(?:transferido|enviado|pagado|total)?|importe|yapeaste|te\s*yape|pagaste|enviaste)/i;
+const SUBTOTAL = /sub\s*-?\s*total|op\.?\s*gravada|igv|descuento|comisi[oó]n|vuelto|recibido|efectivo/i;
+
+interface Candidate { cents: number; line: number; score: number }
+
+export function detectAmount(lines: string[]): number | undefined {
+  const cands: Candidate[] = [];
+  lines.forEach((line, i) => {
+    const kw = TOTAL_KEYWORDS.test(line) && !SUBTOTAL.test(line);
+    const sub = SUBTOTAL.test(line);
+    // 1) Montos con símbolo de moneda
+    for (const m of line.matchAll(AMOUNT_RE)) {
+      const c = numberToCents(m[1]);
+      if (c) cands.push({ cents: c, line: i, score: 5 + (kw ? 10 : 0) - (sub ? 8 : 0) });
+    }
+    // 2) Líneas "TOTAL 45.90" sin símbolo
+    if (kw) {
+      const m = line.match(/(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*$/);
+      if (m) {
+        const c = numberToCents(m[1]);
+        if (c) cands.push({ cents: c, line: i, score: 12 });
+      }
+    }
+    // 3) La palabra clave en una línea y el monto en la siguiente (pantallas de Yape/banco)
+    if (kw && i + 1 < lines.length) {
+      const next = lines[i + 1];
+      const m = next.match(new RegExp(`^\\s*(?:${CURRENCY})?\\s*${NUMBER}\\s*$`, 'i'));
+      if (m) {
+        const c = numberToCents(m[1]);
+        if (c) cands.push({ cents: c, line: i + 1, score: 14 });
+      }
+    }
+  });
+  if (!cands.length) return undefined;
+  // Mayor puntaje; a igual puntaje, el monto mayor (en boletas el total es el mayor).
+  cands.sort((a, b) => b.score - a.score || b.cents - a.cents);
+  return cands[0].cents;
+}
+
+function validDate(y: number, m: number, d: number): string | undefined {
+  if (y < 100) y += 2000;
+  if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return undefined;
+  const iso = isoOf(y, m, d);
+  // Rechazar fechas imposibles (31/02) comparando con Date.
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCDate() === d ? iso : undefined;
+}
+
+export function detectDate(text: string, today = todayISO()): string | undefined {
+  const t = text.toLowerCase();
+  // dd/mm/aaaa, dd-mm-aaaa, dd.mm.aa
+  let m = t.match(/\b(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4}|\d{2})\b/);
+  if (m) {
+    const r = validDate(+m[3], +m[2], +m[1]);
+    if (r) return r;
+  }
+  // aaaa-mm-dd
+  m = t.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+  if (m) {
+    const r = validDate(+m[1], +m[2], +m[3]);
+    if (r) return r;
+  }
+  // "07 dic. 2026", "7 de diciembre de 2026", "07 dic 2026", "7 dic" (año actual). Solo dentro de una línea.
+  for (const mm of t.matchAll(/\b(\d{1,2})[ \t]*(?:de[ \t]+)?([a-záéíóú]{3,10})\.?[ \t,]*(?:(?:de|del)[ \t]+)?(\d{4})?\b/g)) {
+    const month = MONTHS[mm[2].normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+    if (!month) continue;
+    let year = mm[3] ? +mm[3] : +today.slice(0, 4);
+    // Sin año y en el futuro => es del año pasado (ej. registrar en enero algo de diciembre)
+    if (!mm[3] && isoOf(year, month, +mm[1]) > today) year -= 1;
+    const r = validDate(year, month, +mm[1]);
+    if (r) return r;
+  }
+  return undefined;
+}
+
+export function detectTime(text: string): string | undefined {
+  const m = text.match(/\b(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h)?/i);
+  if (!m) return undefined;
+  let h = +m[1];
+  const min = +m[2];
+  if (h > 23 || min > 59) return undefined;
+  const ampm = m[3]?.toLowerCase().replace(/[\s.]/g, '');
+  if (ampm === 'pm' && h < 12) h += 12;
+  if (ampm === 'am' && h === 12) h = 0;
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+}
+
+const NAME_KEYWORDS = /^(?:para|destino|destinatario|beneficiario|nombre\s+del\s+(?:destinatario|beneficiario)|enviado\s+a|yapeaste\s+a|pagaste\s+a|comercio|establecimiento|raz[oó]n\s+social|cliente\s+destino)\b\s*[:\-]?\s*(.*)$/i;
+const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@)/i;
+
+function looksLikeName(line: string): boolean {
+  const letters = (line.match(/[a-záéíóúñ]/gi) ?? []).length;
+  const digits = (line.match(/\d/g) ?? []).length;
+  const hasAmount = new RegExp(`${CURRENCY}\\s*\\d`, 'i').test(line);
+  return letters >= 3 && letters > digits * 2 && line.trim().length <= 60 && !hasAmount && !NOT_A_NAME.test(line);
+}
+
+function clean(name: string): string {
+  return name.replace(/[*•|_~"“”]/g, ' ').replace(/\s+/g, ' ').trim()
+    // "JUAN PEREZ" => "Juan Perez" (más legible); deja intactos nombres con minúsculas
+    .replace(/^[A-ZÁÉÍÓÚÑ0-9 .&-]+$/, (s) => s.split(' ').map((w) =>
+      // Siglas como "S.A." o "SAC" se dejan en mayúsculas
+      /\./.test(w) || /^(SAC|SA|EIRL|SRL|SAA|BCP|BBVA)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()).join(' '));
+}
+
+export function detectCounterparty(lines: string[]): string | undefined {
+  // 1) Etiquetas explícitas: "Destino: Juan Pérez" o la etiqueta y el nombre en la línea siguiente
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(NAME_KEYWORDS);
+    if (!m) continue;
+    if (m[1] && looksLikeName(m[1])) return clean(m[1]);
+    const next = lines[i + 1];
+    if (next && looksLikeName(next)) return clean(next);
+  }
+  // 2) Pantallas tipo Yape: el nombre va justo después de una línea que solo tiene el monto
+  const amountOnly = new RegExp(`^\\s*${CURRENCY}\\s*${NUMBER}\\s*$`, 'i');
+  const amountLine = lines.findIndex((l) => amountOnly.test(l));
+  if (amountLine >= 0) {
+    for (const l of lines.slice(amountLine + 1, amountLine + 3)) if (looksLikeName(l)) return clean(l);
+  }
+  // 3) Boletas: el nombre del comercio suele ser la primera línea con texto
+  for (const l of lines.slice(0, 6)) if (looksLikeName(l)) return clean(l);
+  return undefined;
+}
+
+export function parseOcrText(text: string, today = todayISO()): OcrResult {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lower = text.toLowerCase();
+  const r: OcrResult = {
+    amount: detectAmount(lines),
+    date: detectDate(text, today),
+    time: detectTime(text),
+    counterparty: detectCounterparty(lines),
+  };
+  if (/\byape/i.test(lower)) r.method = 'yape';
+  else if (/transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) r.method = 'transferencia';
+  else if (/tarjeta|d[eé]bito|visa|mastercard|\*{2,}\s*\d{4}/i.test(lower)) r.method = 'debito';
+  r.type = /te\s+yape(?:aron|ó)|recibiste|abono\s+recibido|dep[oó]sito\s+recibido/i.test(lower) ? 'ingreso' : 'gasto';
+  return r;
+}
