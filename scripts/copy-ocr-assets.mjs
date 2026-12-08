@@ -4,9 +4,11 @@
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const root = dirname(dirname(new URL(import.meta.url).pathname));
+// fileURLToPath convierte bien las rutas en Windows (C:\...) y en Linux/Mac.
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const out = join(root, 'public', 'ocr');
 const pkgDir = (name) => dirname(require.resolve(`${name}/package.json`));
 
