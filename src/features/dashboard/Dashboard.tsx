@@ -20,7 +20,7 @@ import {
 } from '../../hooks';
 
 // Paleta para el gráfico de dona (se repite si hay más categorías).
-export const CHART_COLORS = ['#0f766e', '#f59e0b', '#6366f1', '#ef4444', '#10b981', '#ec4899', '#0ea5e9', '#a855f7', '#84cc16', '#f97316'];
+export const CHART_COLORS = ['#2563eb', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#64748b', '#f97316', '#a3e635', '#14b8a6'];
 
 export function Dashboard() {
   const accounts = useAccounts();
@@ -114,7 +114,7 @@ export function Dashboard() {
           <div><small>Gastos</small><Money cents={summary.expense} className="neg" /></div>
         </div>
         <div className="summary-line">
-          <span>Ingresos − Gastos = <strong>Disponible para ahorrar</strong></span>
+          <span><strong>Disponible para ahorrar</strong><small className="block muted">Ingresos − Gastos</small></span>
           <Money cents={summary.available} colored className="big" />
         </div>
         <div className="summary-line">
@@ -172,7 +172,7 @@ export function Dashboard() {
               <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
               <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
               <Legend />
-              <Bar dataKey="Ingresos" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="Ingresos" fill="#22c55e" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               <Bar dataKey="Gastos" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>

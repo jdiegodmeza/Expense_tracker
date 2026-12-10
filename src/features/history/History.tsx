@@ -151,7 +151,7 @@ export function History() {
                     <strong>{title}</strong>
                     <small className="muted block">{detail}{t.note ? ` · ${t.note}` : ''}</small>
                   </div>
-                  <Money cents={amount} className={t.type === 'transferencia' ? 'transfer' : ''} colored={t.type !== 'transferencia'} />
+                  <Money cents={amount} className={t.type === 'transferencia' ? 'transfer' : amount > 0 ? 'pos' : ''} />
                   {t.type === 'ajuste' && <AdjustDelete id={t.id} />}
                 </li>
               );

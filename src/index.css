@@ -1,15 +1,16 @@
-/* Estilos mobile-first. Paleta: verde azulado (teal) como color principal. */
+/* Estilos mobile-first. Paleta: azul como color principal, violeta para ahorro. */
 :root {
   --bg: #f3f5f7;
   --card: #ffffff;
   --text: #111827;
   --muted: #6b7280;
   --border: #e5e7eb;
-  --primary: #0f766e;
-  --primary-soft: #ccfbf1;
-  --pos: #059669;
+  --primary: #1d4ed8;
+  --on-primary: #ffffff;
+  --primary-soft: #dbeafe;
+  --pos: #15803d;
   --neg: #dc2626;
-  --savings: #6366f1;
+  --savings: #7c3aed;
   --radius: 14px;
   --nav-h: 64px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -20,7 +21,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0b1220; --card: #111a2e; --text: #e5e7eb; --muted: #9ca3af; --border: #1f2a44;
-    --primary: #14b8a6; --primary-soft: #134e4a; --pos: #34d399; --neg: #f87171; --savings: #a5b4fc;
+    --primary: #7aa7ff; --on-primary: #0b1220; --primary-soft: #1e2f5c; --pos: #4ade80; --neg: #f87171; --savings: #c4b5fd;
   }
 }
 * { box-sizing: border-box; }
@@ -68,12 +69,13 @@ input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color:
   min-height: 44px; background: var(--border);
 }
 .btn.small { padding: .4rem .7rem; min-height: 36px; font-size: .85rem; }
-.btn.primary { background: var(--primary); color: white; }
+.btn.primary { background: var(--primary); color: var(--on-primary); }
 .btn.ghost { background: transparent; border: 1px solid var(--border); }
 .btn.danger { background: transparent; color: var(--neg); border: 1px solid var(--neg); }
 .btn.block { width: 100%; margin-top: 8px; }
 .btn:disabled { opacity: .5; }
 .link { background: none; border: none; color: var(--primary); padding: 0 .3rem; cursor: pointer; }
+.link.block { text-align: left; margin-top: 2px; }
 .link:disabled { color: var(--muted); }
 .icon-btn { background: none; border: none; font-size: 1.3rem; padding: .3rem .6rem; cursor: pointer; min-width: 40px; min-height: 40px; }
 
@@ -97,7 +99,7 @@ input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color:
 .segmented button.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 2px rgb(0 0 0 / .1); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: .45rem .8rem; font-size: .88rem; cursor: pointer; }
-.chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+.chip.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 
 .list { list-style: none; margin: 0; padding: 0; }
 .list.card { padding: 4px 14px; }
@@ -144,7 +146,7 @@ input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color:
 .bottom-nav a.active { color: var(--primary); font-weight: 600; }
 .nav-icon { font-size: 1.3rem; line-height: 1; }
 .bottom-nav a.main .nav-icon {
-  background: var(--primary); color: white; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--primary); color: var(--on-primary); width: 48px; height: 48px; border-radius: 50%;
   display: grid; place-items: center; font-size: 1.8rem; margin-top: -22px; box-shadow: 0 3px 8px rgb(0 0 0 / .25);
 }
 
@@ -161,6 +163,7 @@ input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color:
 .raw-text { margin-top: 10px; }
 .raw-text pre { white-space: pre-wrap; font-size: .8rem; background: var(--bg); padding: 8px; border-radius: 8px; max-height: 260px; overflow: auto; }
 progress { accent-color: var(--primary); height: 10px; }
+.due-alert { display: block; text-decoration: none; margin-bottom: 8px; }
 .backup-reminder { display: block; text-decoration: none; color: var(--text); margin-bottom: 12px; }
 .notice.warn { background: #fef3c7; color: #92400e; }
 @media (prefers-color-scheme: dark) { .notice.warn { background: #451a03; color: #fde68a; } }
@@ -211,7 +214,7 @@ progress { accent-color: var(--primary); height: 10px; }
   width: 72px; height: 72px; border-radius: 50%; border: none; font-size: 1.6rem;
   background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); cursor: pointer;
 }
-.keypad button:active:not(:disabled) { background: var(--primary); color: #fff; }
+.keypad button:active:not(:disabled) { background: var(--primary); color: var(--on-primary); }
 .keypad button.blank { visibility: hidden; }
 .keypad button:disabled:not(.blank) { opacity: .4; }
 
