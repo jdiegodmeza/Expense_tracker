@@ -39,7 +39,7 @@ input, select, textarea {
 input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
 input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color: var(--primary); }
 
-.app { padding-bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
+.app { padding-top: env(safe-area-inset-top); padding-bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
 .page { max-width: 640px; margin: 0 auto; padding: 12px 14px; }
 .splash { display: grid; place-items: center; height: 100dvh; font-size: 3rem; }
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 10px; }

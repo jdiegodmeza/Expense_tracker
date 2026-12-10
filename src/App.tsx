@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
 import { LockScreen } from './components/LockScreen';
+import { isNative } from './native';
 import { PwaPrompt } from './pwa/PwaPrompt';
 import { initDatabase } from './db/db';
 import { todayISO } from './domain/dates';
@@ -59,7 +60,7 @@ function Shell() {
           </Routes>
         </main>
         <BottomNav />
-        <PwaPrompt />
+        {!isNative && <PwaPrompt />}
       </HashRouter>
     </PeriodContext.Provider>
   );

@@ -1,0 +1,83 @@
+# Compila el APK de Android en cada cambio a main y lo publica en Releases ("apk-latest").
+# Para que cada versión se pueda instalar encima de la anterior, el APK se firma con tu llave,
+# guardada en Settings › Secrets and variables › Actions:
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# Sin esos secretos se genera un APK de prueba (debug) que no se puede actualizar encima.
+name: Compilar APK de Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # para publicar el APK en Releases
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # la CLI de Capacitor 9 necesita Node 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Compilar la app web y copiarla al proyecto Android
+        run: npm run build:apk
+
+      - name: Preparar la llave de firma
+        if: env.HAS_KEY == 'true'
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar el APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION=$(node -p "require('../package.json').version")
+          TASK=$([ "$HAS_KEY" = true ] && echo assembleRelease || echo assembleDebug)
+          ./gradlew "$TASK" --no-daemon -PversionCode=${{ github.run_number }} -PversionName="$VERSION.${{ github.run_number }}"
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          mkdir -p ../out
+          cp "$APK" ../out/mis-finanzas.apk
+          echo "APK_VERSION=$VERSION.${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Aviso si falta la llave
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Sin secretos de firma se generó un APK de prueba (debug). No se podrá instalar encima de versiones futuras."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mis-finanzas-apk
+          path: out/mis-finanzas.apk
+
+      - name: Publicar en Releases (apk-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          KIND=$([ "$HAS_KEY" = true ] && echo "firmado" || echo "de prueba (debug, sin firma propia)")
+          gh release create apk-latest out/mis-finanzas.apk \
+            --title "Mis Finanzas para Android $APK_VERSION" \
+            --target "${{ github.sha }}" \
+            --notes "APK $KIND compilado automáticamente desde main. Descárgalo en el celular e instálalo encima de la versión anterior: tus datos se conservan."

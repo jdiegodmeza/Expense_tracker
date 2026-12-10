@@ -5,6 +5,7 @@ import { backupFilename, buildBackup, buildCsv, csvFilename, saveFile } from '..
 import { db } from '../../db/db';
 import { formatDate, todayISO } from '../../domain/dates';
 import { useAccountMap, useCategoryMap, useSettings, useTransactions } from '../../hooks';
+import { isNative } from '../../native';
 import { BackLink } from './BackLink';
 
 /** Ajustes > Respaldo y exportación. */
@@ -25,7 +26,7 @@ export function BackupSettings() {
       const saved = await saveFile(JSON.stringify(backup), backupFilename(), 'application/json', share);
       if (saved) {
         await db.settings.update('app', { lastBackupAt: Date.now() });
-        setMsg({ ok: true, text: share ? '✅ Respaldo listo para compartir.' : '✅ Respaldo descargado (carpeta Descargas).' });
+        setMsg({ ok: true, text: share ? '✅ Respaldo listo para compartir.' : isNative ? `✅ Respaldo guardado en Documentos/MisFinanzas/${backupFilename()}.` : '✅ Respaldo descargado (carpeta Descargas).' });
       }
     } catch (e) {
       setMsg({ ok: false, text: `No se pudo crear el respaldo: ${(e as Error).message}` });
@@ -37,18 +38,18 @@ export function BackupSettings() {
   const exportCsv = async () => {
     setMsg(null);
     await saveFile(buildCsv(txs, accounts, categories), csvFilename(), 'text/csv;charset=utf-8', false);
-    setMsg({ ok: true, text: `✅ ${txs.length} movimientos exportados a CSV.` });
+    setMsg({ ok: true, text: `✅ ${txs.length} movimientos exportados a CSV${isNative ? ` (Documentos/MisFinanzas/${csvFilename()})` : ''}.` });
   };
 
   const last = settings.lastBackupAt;
-  const canShare = typeof navigator.canShare === 'function';
+  const canShare = isNative || typeof navigator.canShare === 'function';
 
   return (
     <div className="page">
       <BackLink />
       <PageHeader title="Respaldo" />
       <p className="muted small">
-        Tus datos se guardan solo en este navegador. Si borras los datos de Chrome, desinstalas la app o cambias de celular,
+        Tus datos se guardan solo en {isNative ? 'esta app' : 'este navegador'}. Si borras los datos {isNative ? 'de la app' : 'de Chrome'}, desinstalas la app o cambias de celular,
         se pierden. Guarda un respaldo seguido, por ejemplo en Google Drive.
       </p>
       <p className={last ? '' : 'error'}>
