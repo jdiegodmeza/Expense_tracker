@@ -2,7 +2,8 @@ import { addDays, todayISO } from '../domain/dates';
 import { defaultHolidays } from '../domain/holidays';
 import { lastBusinessDay } from '../domain/periods';
 import { db, newId, wipeAll } from './db';
-import type { Account, PaymentMethod, Transaction } from './types';
+import { occurrenceBefore } from '../domain/recurring';
+import type { Account, PaymentMethod, Recurring, Transaction } from './types';
 
 /**
  * Datos de ejemplo para probar la app: 3 cuentas y ~5 meses de movimientos.
@@ -84,9 +85,28 @@ export async function loadSampleData(): Promise<void> {
   add({ date: addDays(today, -40), amount: 80000, type: 'ingreso', accountId: sueldo.id,
     categoryId: 'freelance', method: 'transferencia', counterparty: 'Cliente freelance' });
 
-  await db.transaction('rw', db.accounts, db.transactions, db.settings, async () => {
+  // Pagos recurrentes: los mensuales ya están pagados hasta hoy (coinciden con los gastos de arriba).
+  const rec = (name: string, amount: number, day: number, categoryId: string, subcategoryId: string | undefined,
+    method: PaymentMethod, counterparty: string, accountId: string, extra: Partial<Recurring> = {}): Recurring => {
+    const r: Recurring = { id: newId(), name, amount, day, categoryId, subcategoryId, method, counterparty, accountId,
+      frequency: 'mensual', startDate: start, active: true, createdAt: now, ...extra };
+    if (r.frequency === 'mensual') r.lastPaidDate = occurrenceBefore(r, addDays(today, 1));
+    return r;
+  };
+  const recurring = [
+    rec('Alquiler', 150000, 3, 'vivienda', 'vivienda--alquiler', 'transferencia', 'Sr. Ramírez', sueldo.id),
+    rec('Mensualidad de entrenamiento', 18000, 5, 'bowling', 'bowling--mensualidad-de-entrenamiento', 'yape', 'Academia Strike', sueldo.id),
+    rec('Internet Movistar', 9900, 10, 'internet-celular', 'internet-celular--internet', 'debito', 'Movistar', sueldo.id),
+    rec('Luz', 11000, 12, 'vivienda', 'vivienda--luz', 'debito', 'Luz del Sur', sueldo.id),
+    rec('Netflix', 4490, 15, 'suscripciones', undefined, 'debito', 'Netflix', sueldo.id),
+    rec('Federación (pago anual)', 25000, 15, 'bowling', 'bowling--federacion-pago-anual', 'transferencia', 'Federación Peruana de Bowling', sueldo.id,
+      { frequency: 'anual', month: 2, startDate: today }),
+  ];
+
+  await db.transaction('rw', [db.accounts, db.transactions, db.settings, db.recurring], async () => {
     await db.accounts.bulkPut([sueldo, ahorro, efectivo]);
     await db.transactions.bulkPut(txs);
+    await db.recurring.bulkPut(recurring);
     await db.settings.update('app', {
       onboardingDone: true,
       debitAccountId: sueldo.id,

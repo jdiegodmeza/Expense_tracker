@@ -1,3 +1,4 @@
+import { lastPaidAfterUndo } from '../../domain/recurring';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Field, MoneyInput, PageHeader, Segmented } from '../../components/ui';
@@ -170,6 +171,7 @@ export function TxForm() {
       const old = await db.transactions.get(id);
       tx.createdAt = old?.createdAt ?? now;
       tx.recurringId = old?.recurringId;
+      tx.recurringDue = old?.recurringDue;
       tx.wishId = old?.wishId;
     }
     if (!id && prefill?.wishId) tx.wishId = prefill.wishId;
@@ -209,6 +211,13 @@ export function TxForm() {
       await db.transactions.delete(id);
       // Si era la compra de un deseo, el deseo vuelve a estar pendiente.
       if (tx?.wishId) await db.wishes.update(tx.wishId, { status: 'pendiente', txId: undefined });
+      // Si era el pago de una cuota recurrente (y es la última pagada), la cuota vuelve a quedar pendiente.
+      if (tx?.recurringId && tx.recurringDue) {
+        const r = await db.recurring.get(tx.recurringId);
+        if (r && r.lastPaidDate === tx.recurringDue) {
+          await db.recurring.update(r.id, { lastPaidDate: lastPaidAfterUndo(r, tx.recurringDue) });
+        }
+      }
       navigate(-1);
     }
   };

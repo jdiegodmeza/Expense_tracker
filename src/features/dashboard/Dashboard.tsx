@@ -9,11 +9,12 @@ import { needsBackupReminder } from '../../backup/backup';
 import { computeTotals } from '../../domain/balances';
 import { formatMoney } from '../../domain/money';
 import { goalProgress } from '../../domain/goals';
+import { upcoming } from '../../domain/recurring';
 import { lastPeriods } from '../../domain/periods';
 import { todayISO } from '../../domain/dates';
 import { expenseByCategory, summarize } from '../../domain/summary';
 import {
-  useAccountMap, useAccounts, useCategoryMap, useGoals, useHolidaySet, usePeriod, useSettings, useTransactions,
+  useAccountMap, useAccounts, useCategoryMap, useGoals, useHolidaySet, usePeriod, useRecurring, useSettings, useTransactions,
 } from '../../hooks';
 
 // Paleta para el gráfico de dona (se repite si hay más categorías).
@@ -29,6 +30,9 @@ export function Dashboard() {
   const { period } = usePeriod();
   const [adjusting, setAdjusting] = useState<Account | null>(null);
   const goals = useGoals();
+  const recurring = useRecurring();
+  const next = useMemo(() => upcoming(recurring ?? [], todayISO()), [recurring]);
+  const dueSoon = next.filter((x) => x.info.soon);
 
   const totals = useMemo(() => (accounts && txs ? computeTotals(accounts, txs) : null), [accounts, txs]);
   const summary = useMemo(() => (txs && period ? summarize(txs, period, accountMap) : null), [txs, period, accountMap]);
@@ -50,6 +54,14 @@ export function Dashboard() {
       {settings && needsBackupReminder(settings.lastBackupAt, (txs?.length ?? 0) > 0) && (
         <Link to="/ajustes/respaldo" className="notice backup-reminder">
           💾 {settings.lastBackupAt ? 'Pasaron más de 7 días desde tu último respaldo.' : 'Aún no tienes un respaldo de tus datos.'} <strong>Respaldar ahora →</strong>
+        </Link>
+      )}
+
+      {dueSoon.length > 0 && (
+        <Link to="/pagos" className="notice warn due-alert">
+          ⏰ {dueSoon.length === 1
+            ? <>"{dueSoon[0].r.name}" ({formatMoney(dueSoon[0].r.amount)}): {dueSoon[0].info.label.toLowerCase()}.</>
+            : <>{dueSoon.length} pagos vencen en 3 días o menos (o ya vencieron).</>} <strong>Ver →</strong>
         </Link>
       )}
 
@@ -159,8 +171,17 @@ export function Dashboard() {
         })}
       </section>
 
-      <section className="card muted small">
-        Los próximos pagos aparecerán aquí en la Fase 4. <Link to="/historial">Ver historial →</Link>
+      {/* Próximos pagos */}
+      <section className="card">
+        <div className="goal-head"><h3>Próximos pagos</h3><Link to="/pagos" className="small">Ver todos →</Link></div>
+        {next.length === 0 ? (
+          <Empty>Sin pagos recurrentes. <Link to="/pagos">Agregar uno</Link></Empty>
+        ) : next.slice(0, 4).map(({ r, info }) => (
+          <div key={r.id} className="goal-head small upcoming-row">
+            <span>{info.soon ? (info.overdue ? '⚠️ ' : '⏰ ') : ''}{r.name}</span>
+            <span className={info.soon ? 'due-badge' : 'muted'}>{formatMoney(r.amount)} · {info.label.toLowerCase()}</span>
+          </div>
+        ))}
       </section>
 
       {adjusting && (
