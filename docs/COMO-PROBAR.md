@@ -189,6 +189,21 @@ Necesitas al menos una cuenta marcada como **"Es cuenta de ahorro"** con saldo (
 - [ ] **Deshacer:** en "comprados" toca **Ver gasto** y elimínalo: el deseo vuelve a pendiente.
 - [ ] **Inicio:** la tarjeta **Metas de ahorro** muestra el progreso de tus metas abiertas.
 
+### Fase 4: Pagos recurrentes y PIN
+
+Con los datos de ejemplo ya tienes 6 pagos recurrentes (alquiler, bowling, internet, luz, Netflix y federación anual).
+
+- [ ] **Aviso en Inicio:** si algún pago vence en 3 días o menos, aparece un aviso ⏰ arriba y en la tarjeta **Próximos pagos**.
+- [ ] **Nuevo pago:** en **Ajustes › Pagos recurrentes › + Nuevo**, crea "Mensualidad de entrenamiento", S/ 180, mensual, día 5, Bowling › Mensualidad, Yape. La cuenta se llena sola según el método.
+- [ ] **Anual:** crea "Federación", anual, 15 de marzo. Prueba poner 31 de febrero: debe dar error.
+- [ ] **Marcar como pagado:** cambia el monto (ej. la luz) y registra. El pago pasa a la siguiente fecha y el gasto aparece en el Historial con ese monto.
+- [ ] **Deshacer:** elimina ese gasto en el Historial: la cuota vuelve a quedar pendiente.
+- [ ] **Saltar:** la cuota avanza sin crear ningún movimiento.
+- [ ] **Pausar:** en Editar, desmarca *Activo*: pasa a "Pausados" y ya no avisa.
+- [ ] **PIN:** en **Ajustes › PIN de bloqueo** actívalo (prueba poner dos PIN distintos: debe dar error). Recarga la página: aparece el teclado. Un PIN incorrecto muestra cuántos intentos quedan; 5 fallos obligan a esperar 30 s.
+- [ ] **Volver a la app:** sal de la app más de 1 minuto y vuelve: pide el PIN otra vez.
+- [ ] **Desactivar:** pide el PIN actual.
+
 ### Empezar de cero
 **Ajustes › Datos › Borrar todos los datos.** Vuelve al asistente inicial.
 

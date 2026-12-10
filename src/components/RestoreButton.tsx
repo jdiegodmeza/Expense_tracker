@@ -22,9 +22,12 @@ export function RestoreButton({ label = '📂 Elegir archivo de respaldo', class
     const when = backup.exportedAt ? formatDate(todayISO(new Date(backup.exportedAt))) : '¿?';
     if (!confirm(`Respaldo del ${when}: ${d.accounts.length} cuentas y ${d.transactions.length} movimientos.\n\n`
       + 'Se REEMPLAZARÁN todos los datos actuales de este dispositivo. ¿Continuar?')) return;
+    // Si el respaldo trae PIN, se puede quitar (por ejemplo, si lo olvidaste).
+    const keepPin = !d.settings?.[0]?.pinHash
+      || confirm('Este respaldo tiene PIN de bloqueo.\n\nAceptar = mantener el PIN\nCancelar = quitar el PIN');
     setBusy(true);
     try {
-      await restoreBackup(backup);
+      await restoreBackup(backup, { keepPin });
       onDone?.(true, '✅ Respaldo restaurado.');
     } catch (e) {
       onDone?.(false, `No se pudo restaurar: ${(e as Error).message}. Tus datos actuales no se modificaron.`);

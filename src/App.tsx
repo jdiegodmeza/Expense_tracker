@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
+import { LockScreen } from './components/LockScreen';
 import { initDatabase } from './db/db';
 import { todayISO } from './domain/dates';
 import { periodOf } from './domain/periods';
@@ -9,6 +10,7 @@ import { History } from './features/history/History';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { PhotoImport } from './features/register/PhotoImport';
 import { TxForm } from './features/register/TxForm';
+import { RecurringPage } from './features/recurring/RecurringPage';
 import { Savings } from './features/savings/Savings';
 import { SettingsRoutes } from './features/settings/Settings';
 import { PeriodContext, useHolidaySet, useSettings } from './hooks';
@@ -28,6 +30,7 @@ function Shell() {
   const settings = useSettings();
   const hol = useHolidaySet();
   const [periodKey, setPeriodKey] = useState<string | null>(null);
+  const locked = useAppLock(settings?.pinHash, settings !== undefined);
 
   // Periodo inicial = el que contiene hoy (se recalcula si cambia el modo de periodo).
   useEffect(() => {
@@ -36,6 +39,7 @@ function Shell() {
 
   if (!settings || !hol || !periodKey) return <div className="splash">💸</div>;
   if (!settings.onboardingDone) return <Onboarding />;
+  if (locked.value) return <LockScreen settings={settings} onUnlock={locked.unlock} />;
 
   return (
     <PeriodContext.Provider value={{ periodKey, setPeriodKey }}>
@@ -48,6 +52,7 @@ function Shell() {
             <Route path="/editar/:id" element={<TxForm key="edit" />} />
             <Route path="/historial" element={<History />} />
             <Route path="/ahorro" element={<Savings />} />
+            <Route path="/pagos" element={<RecurringPage />} />
             <Route path="/ajustes/*" element={<SettingsRoutes />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -56,4 +61,33 @@ function Shell() {
       </HashRouter>
     </PeriodContext.Provider>
   );
+}
+
+/** Minutos en segundo plano tras los cuales se vuelve a pedir el PIN. */
+const RELOCK_MS = 60_000;
+
+/**
+ * Estado de bloqueo por PIN: bloqueada al abrir la app si hay PIN, y otra vez
+ * si estuvo más de 1 minuto en segundo plano. Activar el PIN en Ajustes no bloquea al instante.
+ */
+function useAppLock(pinHash: string | undefined, loaded: boolean) {
+  const [value, setValue] = useState<boolean | null>(null);
+  const hiddenAt = useRef<number | null>(null);
+  const pinRef = useRef(pinHash);
+  pinRef.current = pinHash;
+
+  useEffect(() => {
+    if (loaded && value === null) setValue(!!pinHash);
+  }, [loaded, pinHash, value]);
+
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') hiddenAt.current = Date.now();
+      else if (pinRef.current && hiddenAt.current && Date.now() - hiddenAt.current > RELOCK_MS) setValue(true);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  return { value: !!value && !!pinHash, unlock: () => setValue(false) };
 }

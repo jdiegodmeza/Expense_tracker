@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useMemo } from 'react';
 import { db } from './db/db';
-import type { Account, Category, Goal, Settings, Transaction, Wish } from './db/types';
+import type { Account, Category, Goal, Recurring, Settings, Transaction, Wish } from './db/types';
 import { periodByKey, type Period } from './domain/periods';
 
 // Hooks que leen IndexedDB y se actualizan solos cuando cambian los datos.
@@ -56,6 +56,10 @@ export function useGoals(): Goal[] | undefined {
 
 export function useWishes(): Wish[] | undefined {
   return useLiveQuery(() => db.wishes.toArray());
+}
+
+export function useRecurring(): Recurring[] | undefined {
+  return useLiveQuery(() => db.recurring.toArray());
 }
 
 // ---- Periodo seleccionado (compartido entre Inicio e Historial) ----

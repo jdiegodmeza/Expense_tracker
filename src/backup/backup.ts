@@ -61,7 +61,7 @@ export function validateBackup(obj: unknown): BackupFile {
 }
 
 /** Reemplaza TODOS los datos por los del respaldo (en una sola transacción: o todo o nada). */
-export async function restoreBackup(file: BackupFile): Promise<void> {
+export async function restoreBackup(file: BackupFile, { keepPin = true } = {}): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const t of TABLES) {
       const table = db.table(t);
@@ -71,6 +71,7 @@ export async function restoreBackup(file: BackupFile): Promise<void> {
     }
     // Lo recién restaurado ya está respaldado.
     await db.settings.update('app', { lastBackupAt: Date.now() });
+    if (!keepPin) await db.settings.update('app', { pinHash: undefined, pinSalt: undefined });
   });
   // Si al respaldo le faltaba algo (ajustes, categorías, feriados), se vuelve a crear lo básico.
   await initDatabase();

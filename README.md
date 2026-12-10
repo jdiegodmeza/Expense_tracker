@@ -9,7 +9,7 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 | 1 | Configuración inicial, cuentas, registro manual, categorías, historial y resumen | ✅ |
 | 2 | Registro desde captura o foto (OCR con Tesseract.js) | ✅ |
 | 3 | Ahorro, metas y lista de deseos | ✅ |
-| 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | 🟡 Respaldo ✅ · recurrentes y PIN pendientes |
+| 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | ✅ |
 | 5 | PWA instalable y despliegue | ⏳ |
 
 ## Requisitos
@@ -78,16 +78,33 @@ Pestaña **Ahorro** (🐷):
 - **Deseos:** artículo, precio estimado, prioridad (alta, media, baja), enlace y nota. Puedes **crear una meta** a partir de un deseo o **vincularlo** a una existente. **✔ Comprado** abre el formulario de gasto prellenado; al guardarlo, el deseo se cierra (y su meta vinculada también). Si eliminas ese gasto, el deseo vuelve a pendiente.
 - Inicio muestra el progreso de tus metas abiertas.
 
+## Pagos recurrentes
+
+**Ajustes › Pagos recurrentes** (o "Ver todos" en la tarjeta *Próximos pagos* de Inicio):
+
+- Plantillas con nombre, monto, categoría, método, cuenta, frecuencia (mensual o anual) y día de pago. Si el día no existe en un mes (ej. 31), vence el último día de ese mes.
+- La lista se ordena por vencimiento. Con **3 días o menos** (o si ya venció) se resalta y aparece un aviso en Inicio.
+- **✔ Marcar como pagado** registra el gasto (puedes cambiar monto, fecha y cuenta, útil para la luz) y pasa a la siguiente cuota. **Saltar** pasa a la siguiente sin registrar nada (por ejemplo, si ya lo registraste a mano).
+- Si eliminas el gasto de la última cuota pagada desde el Historial, esa cuota vuelve a quedar pendiente.
+- Puedes pausar una plantilla sin borrarla.
+
+## PIN de bloqueo
+
+**Ajustes › PIN de bloqueo**: un PIN opcional de 4 dígitos que se pide al abrir la app y al volver después de más de 1 minuto en segundo plano. Se guarda solo un hash con sal (SHA-256 repetido). Tras 5 intentos fallidos hay que esperar 30 s (y más en cada nueva tanda).
+
+> ⚠️ Es una **protección básica**: no cifra los datos y un PIN de 4 dígitos se puede adivinar. Si lo olvidas, la única salida es borrar los datos y restaurar un respaldo; al restaurar puedes elegir quitar el PIN.
+
 ## Estructura
 
 ```
 src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
 ├─ backup/      respaldo JSON, restauración y CSV
+├─ security/    PIN: hash SHA-256 con sal e intentos fallidos
 ├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
-├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados, metas
+├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados, metas, pagos recurrentes
 ├─ components/  componentes reutilizables (formularios, hojas, navegación)
-├─ features/    pantallas: onboarding, dashboard, register, history, savings, settings
+├─ features/    pantallas: onboarding, dashboard, register, history, savings, recurring, settings
 └─ hooks.ts     lectura reactiva de la base de datos
 ```
 

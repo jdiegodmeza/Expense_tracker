@@ -57,7 +57,8 @@ export interface Transaction {
   method?: PaymentMethod;
   counterparty: string;    // comercio o persona
   note: string;
-  recurringId?: string;    // fase 4
+  recurringId?: string;    // pago recurrente que originó el movimiento
+  recurringDue?: string;   // vencimiento de la cuota pagada (para deshacer)
   wishId?: string;         // fase 3
   createdAt: number;
   updatedAt: number;
@@ -112,11 +113,14 @@ export interface Recurring {
   subcategoryId?: string;
   accountId: string;
   method: PaymentMethod;
+  counterparty: string;      // a quién se paga (opcional)
   frequency: 'mensual' | 'anual';
-  day: number;
-  month?: number; // solo anual
-  lastPaidDate?: string;
+  day: number;               // 1-31 (si el mes es más corto, vence el último día)
+  month?: number;            // 1-12, solo anual
+  startDate: string;         // desde cuándo aplica: la primera cuota vence en esta fecha o después
+  lastPaidDate?: string;     // vencimiento de la última cuota pagada o saltada
   active: boolean;
+  createdAt: number;
 }
 
 export interface Settings {

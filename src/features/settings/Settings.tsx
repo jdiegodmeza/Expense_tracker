@@ -9,6 +9,7 @@ import { AccountsSettings } from './AccountsSettings';
 import { BackupSettings } from './BackupSettings';
 import { CategoriesSettings } from './CategoriesSettings';
 import { HolidaysSettings } from './HolidaysSettings';
+import { PinSettings } from './PinSettings';
 
 export function SettingsRoutes() {
   return (
@@ -18,6 +19,7 @@ export function SettingsRoutes() {
       <Route path="categorias" element={<CategoriesSettings />} />
       <Route path="feriados" element={<HolidaysSettings />} />
       <Route path="respaldo" element={<BackupSettings />} />
+      <Route path="pin" element={<PinSettings />} />
     </Routes>
   );
 }
@@ -35,9 +37,9 @@ function SettingsHome() {
         <Link to="cuentas">🏦 Cuentas <span>›</span></Link>
         <Link to="categorias">🏷️ Categorías <span>›</span></Link>
         <Link to="feriados">📅 Feriados <span>›</span></Link>
-        <div className="disabled">🔁 Pagos recurrentes <small>(Fase 4)</small></div>
+        <Link to="/pagos">🔁 Pagos recurrentes <span>›</span></Link>
         <Link to="respaldo">💾 Respaldo y exportación <span>›</span></Link>
-        <div className="disabled">🔒 PIN de bloqueo <small>(Fase 4)</small></div>
+        <Link to="pin">🔒 PIN de bloqueo <span>{settings.pinHash ? 'Activado ›' : '›'}</span></Link>
       </nav>
 
       <section className="card form">
