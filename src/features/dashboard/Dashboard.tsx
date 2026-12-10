@@ -5,7 +5,7 @@ import { AdjustBalance } from '../../components/AdjustBalance';
 import { PeriodSwitcher } from '../../components/PeriodSwitcher';
 import { Empty, Money, PageHeader } from '../../components/ui';
 import type { Account } from '../../db/types';
-import { needsBackupReminder } from '../../backup/backup';
+import { NotificationBell } from '../../components/Notifications';
 import { computeTotals } from '../../domain/balances';
 import { cardStatus } from '../../domain/credit';
 import { CardSummary, dueLabel } from '../cards/CardPage';
@@ -34,12 +34,10 @@ export function Dashboard() {
   const goals = useGoals();
   const recurring = useRecurring();
   const next = useMemo(() => upcoming(recurring ?? [], todayISO()), [recurring]);
-  const dueSoon = next.filter((x) => x.info.soon);
   // Tarjetas de crédito con su estado (deuda, próximo pago).
   const cards = useMemo(() => (accounts && txs
     ? accounts.filter((a) => a.kind === 'credito').map((card) => ({ card, status: cardStatus(card, txs, todayISO()) }))
     : []), [accounts, txs]);
-  const cardsDue = cards.filter(({ status: s }) => s.next.amount > 0 && (s.next.overdue || s.next.daysLeft <= 3));
 
   const totals = useMemo(() => (accounts && txs ? computeTotals(accounts, txs) : null), [accounts, txs]);
   const summary = useMemo(() => (txs && period ? summarize(txs, period, accountMap) : null), [txs, period, accountMap]);
@@ -56,27 +54,7 @@ export function Dashboard() {
 
   return (
     <div className="page">
-      <PageHeader title="Inicio" />
-
-      {settings && needsBackupReminder(settings.lastBackupAt, (txs?.length ?? 0) > 0) && (
-        <Link to="/ajustes/respaldo" className="notice backup-reminder">
-          💾 {settings.lastBackupAt ? 'Pasaron más de 7 días desde tu último respaldo.' : 'Aún no tienes un respaldo de tus datos.'} <strong>Respaldar ahora →</strong>
-        </Link>
-      )}
-
-      {cardsDue.map(({ card, status }) => (
-        <Link key={card.id} to={`/tarjeta/${card.id}`} className="notice warn due-alert">
-          🪪 Tarjeta {card.name}: pagar {formatMoney(status.next.amount)}, {dueLabel(status)}. <strong>Ver →</strong>
-        </Link>
-      ))}
-
-      {dueSoon.length > 0 && (
-        <Link to="/pagos" className="notice warn due-alert">
-          ⏰ {dueSoon.length === 1
-            ? <>"{dueSoon[0].r.name}" ({formatMoney(dueSoon[0].r.amount)}): {dueSoon[0].info.label.toLowerCase()}.</>
-            : <>{dueSoon.length} pagos vencen en 3 días o menos (o ya vencieron).</>} <strong>Ver →</strong>
-        </Link>
-      )}
+      <PageHeader title="Inicio" right={<NotificationBell />} />
 
       {/* Saldos por cuenta */}
       <section className="card">

@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { Field, PageHeader, Segmented } from '../../components/ui';
+import { getTheme, setTheme, type ThemeChoice } from '../../theme/theme';
 import { db, wipeAll } from '../../db/db';
 import { loadSampleData } from '../../db/sample';
 import type { PeriodMode } from '../../domain/periods';
@@ -28,6 +30,7 @@ export function SettingsRoutes() {
 
 function SettingsHome() {
   const settings = useSettings();
+  const [theme, setThemeState] = useState<ThemeChoice>(getTheme);
   const accounts = useAccounts();
   if (!settings || !accounts) return null;
   const nonCash = accounts.filter((a) => a.kind !== 'efectivo' && a.kind !== 'credito');
@@ -62,6 +65,16 @@ function SettingsHome() {
         <Field label="💼 Recibo el sueldo en">
           <AccountSelect accounts={nonCash} value={settings.salaryAccountId} onChange={(id) => db.settings.update('app', { salaryAccountId: id })} />
         </Field>
+      </section>
+
+      <section className="card form">
+        <h3>Tema</h3>
+        <Segmented<ThemeChoice> value={theme} onChange={(v) => { setTheme(v); setThemeState(v); }} options={[
+          { value: 'auto', label: 'Automático' },
+          { value: 'claro', label: 'Claro' },
+          { value: 'oscuro', label: 'Oscuro' },
+        ]} />
+        <p className="muted small">Automático sigue el modo claro u oscuro de tu celular.</p>
       </section>
 
       <section className="card form">
