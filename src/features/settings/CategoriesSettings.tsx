@@ -1,5 +1,6 @@
+import { CATEGORY_ICONS, CatIcon } from '../../components/Icon';
 import { useState } from 'react';
-import { PageHeader, Segmented } from '../../components/ui';
+import { PageHeader, Segmented, Sheet } from '../../components/ui';
 import { db, newId } from '../../db/db';
 import type { Category } from '../../db/types';
 import { useCategories } from '../../hooks';
@@ -10,6 +11,7 @@ export function CategoriesSettings() {
   const categories = useCategories();
   const [kind, setKind] = useState<Category['kind']>('gasto');
   const [open, setOpen] = useState<string | null>(null);
+  const [picking, setPicking] = useState<Category | null>(null);
   if (!categories) return null;
 
   const mains = categories.filter((c) => c.kind === kind && !c.parentId);
@@ -18,7 +20,7 @@ export function CategoriesSettings() {
   const add = async (parentId: string | null) => {
     const name = prompt(parentId ? 'Nombre de la subcategoría' : 'Nombre de la categoría')?.trim();
     if (!name) return;
-    const icon = parentId ? '' : (prompt('Emoji o ícono (opcional)', '📌')?.trim() || '📌');
+    const icon = parentId ? '' : 'etiqueta';
     const siblings = parentId ? subsOf(parentId) : mains;
     await db.categories.add({
       id: newId(), name, kind, parentId, icon, archived: false,
@@ -30,8 +32,7 @@ export function CategoriesSettings() {
   const rename = async (c: Category) => {
     const name = prompt('Nuevo nombre', c.name)?.trim();
     if (!name) return;
-    const icon = c.parentId ? c.icon : (prompt('Emoji o ícono', c.icon)?.trim() || c.icon);
-    await db.categories.update(c.id, { name, icon });
+    await db.categories.update(c.id, { name });
   };
 
   const toggleArchive = (c: Category) => db.categories.update(c.id, { archived: !c.archived });
@@ -45,13 +46,14 @@ export function CategoriesSettings() {
         {mains.map((c) => (
           <li key={c.id} className={`col ${c.archived ? 'archived' : ''}`}>
             <div className="row clickable" onClick={() => setOpen(open === c.id ? null : c.id)}>
-              <span className="grow">{c.icon} <strong>{c.name}</strong>{c.archived && <span className="tag gray">Archivada</span>}</span>
+              <span className="grow inline-ico cat-row"><CatIcon icon={c.icon} size={16} /> <strong>{c.name}</strong>{c.archived && <span className="tag gray">Archivada</span>}</span>
               <small className="muted">{subsOf(c.id).length} sub {open === c.id ? '▾' : '▸'}</small>
             </div>
             {open === c.id && (
               <div className="sub-block">
                 <div className="row-actions">
                   <button className="link small" onClick={() => rename(c)}>Renombrar</button>
+                  <button className="link small" onClick={() => setPicking(c)}>Cambiar ícono</button>
                   <button className="link small" onClick={() => toggleArchive(c)}>{c.archived ? 'Desarchivar' : 'Archivar'}</button>
                   <button className="link small" onClick={() => add(c.id)}>+ Subcategoría</button>
                 </div>
@@ -70,6 +72,19 @@ export function CategoriesSettings() {
         ))}
       </ul>
       <p className="muted small">Las categorías no se eliminan para no dejar movimientos huérfanos: archívalas y dejarán de aparecer al registrar.</p>
+      {picking && (
+        <Sheet title={`Ícono de ${picking.name}`} onClose={() => setPicking(null)}>
+          <div className="icon-grid">
+            {Object.keys(CATEGORY_ICONS).map((key) => (
+              <button key={key} type="button" aria-label={key} aria-pressed={picking.icon === key}
+                className={picking.icon === key ? 'selected' : ''}
+                onClick={async () => { await db.categories.update(picking.id, { icon: key }); setPicking(null); }}>
+                <CatIcon icon={key} size={20} />
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }

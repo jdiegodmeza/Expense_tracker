@@ -1,3 +1,5 @@
+import { Camera, Check, Copy, Images } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Money, PageHeader } from '../../components/ui';
@@ -117,8 +119,8 @@ export function PhotoImport() {
       {/* capture="environment" abre directo la cámara trasera (ideal para vouchers y boletas) */}
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => pick(e.target.files?.[0])} />
       <div className="actions">
-        <button className="btn primary" disabled={busy} onClick={() => cameraRef.current?.click()}>📸 Tomar foto</button>
-        <button className="btn ghost" disabled={busy} onClick={() => galleryRef.current?.click()}>🖼️ Galería</button>
+        <button className="btn primary" disabled={busy} onClick={() => cameraRef.current?.click()}><Ico as={Camera} /> Tomar foto</button>
+        <button className="btn ghost" disabled={busy} onClick={() => galleryRef.current?.click()}><Ico as={Images} /> Galería</button>
       </div>
 
       {preview && (
@@ -144,9 +146,9 @@ export function PhotoImport() {
         <section className="card">
           <h3>Esto es lo que encontré</h3>
           {parsed.kind && <p className="muted small">Comprobante: <strong>{KIND_LABEL[parsed.kind]}</strong></p>}
-          {parsed.warning && <p className="notice warn">⚠️ {parsed.warning}</p>}
+          {parsed.warning && <p className="notice warn">{parsed.warning}</p>}
           {lowConfidence && (
-            <p className="notice warn">⚠️ La imagen se leyó con dificultad ({Math.round(reading.confidence)}% de confianza). Revisa bien los datos o toma otra foto con más luz.</p>
+            <p className="notice warn">La imagen se leyó con dificultad ({Math.round(reading.confidence)}% de confianza). Revisa bien los datos o toma otra foto con más luz.</p>
           )}
           <ul className="list">
             <li><span className="grow">Monto</span>{parsed.amount ? <Money cents={parsed.amount} /> : <em className="muted">no detectado</em>}</li>
@@ -165,7 +167,7 @@ export function PhotoImport() {
           <button className="btn primary block" onClick={continueToForm}>Revisar y guardar →</button>
           <details className="raw-text">
             <summary>Ver texto leído{reading.pass > 1 ? ' (2.º intento)' : ''}</summary>
-            <button className="btn small ghost" onClick={copyText}>{copied ? '✅ Copiado' : '📋 Copiar texto'}</button>
+            <button className="btn small ghost" onClick={copyText}>{copied ? <><Ico as={Check} size={16} /> Copiado</> : <><Ico as={Copy} size={16} /> Copiar texto</>}</button>
             <pre>{reading.text || '(vacío)'}</pre>
           </details>
         </section>

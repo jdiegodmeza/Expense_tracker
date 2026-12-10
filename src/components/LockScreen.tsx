@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { wipeAll } from '../db/db';
 import type { Settings } from '../db/types';
@@ -64,7 +65,7 @@ export function LockScreen({ settings, onUnlock }: { settings: Settings; onUnloc
 
   return (
     <div className="lock-screen">
-      <div className="lock-icon">🔒</div>
+      <div className="lock-icon"><Lock size={44} aria-hidden="true" /></div>
       <h1>Mis Finanzas</h1>
       <p className="muted">Ingresa tu PIN</p>
       <div className="pin-dots" aria-label={`${pin.length} de 4 dígitos`}>

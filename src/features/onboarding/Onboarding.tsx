@@ -1,3 +1,5 @@
+import { FolderOpen, Wallet } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { useState } from 'react';
 import { AccountForm, emptyAccount, type AccountDraft } from '../../components/AccountForm';
 import { RestoreButton } from '../../components/RestoreButton';
@@ -43,14 +45,14 @@ export function Onboarding() {
 
       {step === 0 && (
         <section className="card center">
-          <div className="hero">💸</div>
+          <div className="hero"><Wallet size={56} strokeWidth={1.6} aria-hidden="true" /></div>
           <h1>Mis Finanzas</h1>
           <p>Controla tus gastos, ingresos y ahorros en soles. Todo se guarda solo en este celular.</p>
           <button className="btn primary block" onClick={start}>Empezar configuración</button>
           <button className="btn ghost block" onClick={async () => {
             if (confirm('Se cargarán cuentas y movimientos de ejemplo para probar la app. Luego puedes borrarlos en Ajustes. ¿Continuar?')) await loadSampleData();
           }}>Probar con datos de ejemplo</button>
-          <RestoreButton label="📂 Restaurar un respaldo" className="btn ghost block" onDone={(ok, text) => { if (ok) window.location.hash = '#/'; else alert(text); }} />
+          <RestoreButton label={<><Ico as={FolderOpen} /> Restaurar un respaldo</>} className="btn ghost block" onDone={(ok, text) => { if (ok) window.location.hash = '#/'; else alert(text); }} />
           <p className="muted small">¿Cambiaste de celular? Restaura el archivo de respaldo que guardaste.</p>
         </section>
       )}
@@ -105,15 +107,15 @@ export function Onboarding() {
           <h2>Métodos de pago</h2>
           <p className="muted">Así la app llena la cuenta sola cuando registras un movimiento.</p>
           <div className="card form">
-            <Field label="💳 Tarjeta de débito descuenta de">
+            <Field label="Tarjeta de débito descuenta de">
               <AccountSelect accounts={nonCash} value={settings.debitAccountId}
                 onChange={(id) => db.settings.update('app', { debitAccountId: id })} />
             </Field>
-            <Field label="📲 Yape está vinculado a">
+            <Field label="Yape está vinculado a">
               <AccountSelect accounts={nonCash} value={settings.yapeAccountId}
                 onChange={(id) => db.settings.update('app', { yapeAccountId: id })} />
             </Field>
-            <p className="muted small">🔁 Transferencia: eliges la cuenta cada vez que registras.<br />💵 Efectivo: usa la cuenta "Efectivo".</p>
+            <p className="muted small">Transferencia: eliges la cuenta cada vez que registras.<br />Efectivo: usa la cuenta "Efectivo".</p>
           </div>
           <div className="actions">
             <button className="btn ghost" onClick={() => setStep(1)}>Atrás</button>

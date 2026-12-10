@@ -1,3 +1,4 @@
+import { AlarmClock, Bell, CircleCheck, CreditCard, HardDriveDownload, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { needsBackupReminder } from '../backup/backup';
@@ -10,7 +11,7 @@ import { dueLabel } from '../features/cards/CardPage';
 
 export interface Alert {
   id: string;
-  icon: string;
+  icon: LucideIcon;
   text: string;
   to: string;
   tone: 'info' | 'warn' | 'danger';
@@ -27,7 +28,7 @@ export function useAlerts(): Alert[] {
     const today = todayISO();
     if (settings && needsBackupReminder(settings.lastBackupAt, (txs?.length ?? 0) > 0)) {
       list.push({
-        id: 'backup', icon: '💾', to: '/ajustes/respaldo', tone: 'info',
+        id: 'backup', icon: HardDriveDownload, to: '/ajustes/respaldo', tone: 'info',
         text: settings.lastBackupAt ? 'Pasaron más de 7 días desde tu último respaldo.' : 'Aún no tienes un respaldo de tus datos.',
       });
     }
@@ -36,7 +37,7 @@ export function useAlerts(): Alert[] {
         const s = cardStatus(card, txs, today);
         if (s.next.amount > 0 && (s.next.overdue || s.next.daysLeft <= 3)) {
           list.push({
-            id: `card-${card.id}`, icon: '🪪', to: `/tarjeta/${card.id}`, tone: s.next.overdue ? 'danger' : 'warn',
+            id: `card-${card.id}`, icon: CreditCard, to: `/tarjeta/${card.id}`, tone: s.next.overdue ? 'danger' : 'warn',
             text: `Tarjeta ${card.name}: pagar ${formatMoney(s.next.amount)}, ${dueLabel(s)}.`,
           });
         }
@@ -44,7 +45,7 @@ export function useAlerts(): Alert[] {
     }
     for (const x of upcoming(recurring ?? [], today).filter((x) => x.info.soon)) {
       list.push({
-        id: `rec-${x.r.id}`, icon: '⏰', to: '/pagos', tone: x.info.overdue ? 'danger' : 'warn',
+        id: `rec-${x.r.id}`, icon: AlarmClock, to: '/pagos', tone: x.info.overdue ? 'danger' : 'warn',
         text: `${x.r.name} (${formatMoney(x.r.amount)}): ${x.info.label.toLowerCase()}.`,
       });
     }
@@ -75,17 +76,17 @@ export function NotificationBell() {
         className="notif-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true"
         aria-label={alerts.length ? `Avisos: ${alerts.length}` : 'Avisos: ninguno'}
       >
-        🔔
+        <Bell size={22} aria-hidden="true" />
         {alerts.length > 0 && <span className={`notif-badge ${urgent ? 'urgent' : ''}`}>{alerts.length}</span>}
       </button>
       {open && (
         <div className="notif-panel" role="menu">
           <div className="notif-head">Avisos</div>
           {alerts.length === 0
-            ? <p className="notif-empty">✅ Todo al día. No tienes avisos.</p>
+            ? <p className="notif-empty"><CircleCheck size={18} aria-hidden="true" className="ico" /> Todo al día. No tienes avisos.</p>
             : alerts.map((a) => (
               <Link key={a.id} to={a.to} role="menuitem" className={`notif-item ${a.tone}`} onClick={() => setOpen(false)}>
-                <span className="notif-icon">{a.icon}</span>
+                <span className="notif-icon"><a.icon size={20} aria-hidden="true" /></span>
                 <span className="grow">{a.text}</span>
                 <span className="notif-go">›</span>
               </Link>

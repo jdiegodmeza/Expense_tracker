@@ -1,3 +1,6 @@
+import { Trash2 } from 'lucide-react';
+import { CatIcon, TxKindIcon } from '../../components/Icon';
+import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PeriodSwitcher } from '../../components/PeriodSwitcher';
@@ -81,7 +84,7 @@ export function History() {
           Filtros{activeFilters ? ` (${activeFilters})` : ''}
         </button>
       } />
-      <input className="search" type="search" placeholder="🔍 Buscar comercio, nota o categoría" value={f.text}
+      <input className="search" type="search" placeholder="Buscar comercio, nota o categoría" value={f.text}
         onChange={(e) => set('text', e.target.value)} />
 
       {showFilters && (
@@ -101,7 +104,7 @@ export function History() {
           <select value={f.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
             <option value="">Todas las categorías</option>
             {categories.filter((c) => !c.parentId).map((c) => (
-              <option key={c.id} value={c.id}>{c.icon} {c.name} ({c.kind})</option>
+              <option key={c.id} value={c.id}>{c.name} ({c.kind})</option>
             ))}
           </select>
           <select value={f.method} onChange={(e) => set('method', e.target.value as Filters['method'])}>
@@ -131,22 +134,22 @@ export function History() {
               const acc = accountMap.get(t.accountId);
               let title = t.counterparty || cat?.name || TYPE_LABEL[t.type];
               let detail = [sub?.name ?? cat?.name, acc?.name, t.method && METHOD_LABEL[t.method]].filter(Boolean).join(' · ');
-              let icon = cat?.icon ?? '•';
+              let icon: ReactNode = <CatIcon icon={cat?.icon} tone={t.type === 'ingreso' ? 'pos' : undefined} />;
               let amount = t.type === 'gasto' ? -t.amount : t.amount;
               if (t.type === 'transferencia') {
-                icon = '🔁';
+                icon = <TxKindIcon kind="transferencia" />;
                 title = TRANSFER_KIND_LABEL[transferKind(t, accountMap)];
                 detail = `${acc?.name ?? '?'} → ${accountMap.get(t.toAccountId ?? '')?.name ?? '?'}`;
                 amount = t.amount;
               } else if (t.type === 'ajuste') {
-                icon = '⚖️';
+                icon = <TxKindIcon kind="ajuste" />;
                 title = 'Ajuste de saldo';
                 detail = acc?.name ?? '';
               }
               const editable = t.type !== 'ajuste';
               return (
                 <li key={t.id} className={editable ? 'clickable' : ''} onClick={() => editable && navigate(`/editar/${t.id}`)}>
-                  <span className="tx-icon">{icon}</span>
+                  {icon}
                   <div className="grow">
                     <strong>{title}</strong>
                     <small className="muted block">{detail}{t.note ? ` · ${t.note}` : ''}</small>
@@ -171,6 +174,6 @@ function AdjustDelete({ id }: { id: string }) {
       if (confirm('¿Eliminar este ajuste de saldo?')) {
         await db.transactions.delete(id);
       }
-    }}>🗑️</button>
+    }}><Trash2 size={18} aria-hidden="true" /></button>
   );
 }

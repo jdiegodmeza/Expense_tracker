@@ -6,33 +6,33 @@ import type { Category } from './types';
 type Def = [id: string, icon: string, name: string, subs: string[]];
 
 const GASTOS: Def[] = [
-  ['alimentacion', '🛒', 'Alimentación', ['Mercado', 'Supermercado']],
-  ['comida-fuera', '🍔', 'Comida fuera / delivery', ['Restaurante', 'Delivery', 'Café y snacks']],
-  ['transporte', '🚌', 'Transporte', ['Bus', 'Taxi', 'Apps de transporte']],
-  ['vivienda', '🏠', 'Vivienda', ['Alquiler', 'Luz', 'Agua', 'Gas']],
-  ['internet-celular', '📱', 'Internet y celular', ['Internet', 'Celular']],
-  ['suscripciones', '📺', 'Suscripciones', []],
-  ['salud', '💊', 'Salud y farmacia', ['Farmacia', 'Consultas', 'Seguro']],
-  ['educacion', '📚', 'Educación y cursos', []],
-  ['entretenimiento', '🎉', 'Entretenimiento y salidas', []],
-  ['ropa', '👕', 'Ropa y compras', []],
-  ['cuidado', '💈', 'Cuidado personal', []],
-  ['regalos', '🎁', 'Regalos', []],
-  ['familia', '👨‍👩‍👧', 'Familia / apoyo a otros', []],
-  ['comisiones', '🏦', 'Comisiones bancarias', []],
-  ['bowling', '🎳', 'Bowling', [
+  ['alimentacion', 'carrito', 'Alimentación', ['Mercado', 'Supermercado']],
+  ['comida-fuera', 'cubiertos', 'Comida fuera / delivery', ['Restaurante', 'Delivery', 'Café y snacks']],
+  ['transporte', 'bus', 'Transporte', ['Bus', 'Taxi', 'Apps de transporte']],
+  ['vivienda', 'casa', 'Vivienda', ['Alquiler', 'Luz', 'Agua', 'Gas']],
+  ['internet-celular', 'celular', 'Internet y celular', ['Internet', 'Celular']],
+  ['suscripciones', 'tv', 'Suscripciones', []],
+  ['salud', 'pastilla', 'Salud y farmacia', ['Farmacia', 'Consultas', 'Seguro']],
+  ['educacion', 'libro', 'Educación y cursos', []],
+  ['entretenimiento', 'fiesta', 'Entretenimiento y salidas', []],
+  ['ropa', 'polo', 'Ropa y compras', []],
+  ['cuidado', 'tijeras', 'Cuidado personal', []],
+  ['regalos', 'regalo', 'Regalos', []],
+  ['familia', 'familia', 'Familia / apoyo a otros', []],
+  ['comisiones', 'banco', 'Comisiones bancarias', []],
+  ['bowling', 'bowling', 'Bowling', [
     'Fechas de liga', 'Mensualidad de entrenamiento', 'Federación (pago anual)',
     'Equipo (bolas, zapatos, guantes, maleta, mantenimiento)',
   ]],
-  ['otros-gastos', '📦', 'Otros', []],
+  ['otros-gastos', 'caja', 'Otros', []],
 ];
 
 const INGRESOS: Def[] = [
-  ['sueldo', '💼', 'Sueldo', []],
-  ['grati-cts', '🎊', 'Gratificación / CTS', ['Gratificación', 'CTS']],
-  ['freelance', '🧑‍💻', 'Trabajos extra / freelance', []],
-  ['transf-recibidas', '📥', 'Transferencias recibidas', []],
-  ['otros-ingresos', '💰', 'Otros ingresos', []],
+  ['sueldo', 'maletin', 'Sueldo', []],
+  ['grati-cts', 'fiesta', 'Gratificación / CTS', ['Gratificación', 'CTS']],
+  ['freelance', 'laptop', 'Trabajos extra / freelance', []],
+  ['transf-recibidas', 'recibido', 'Transferencias recibidas', []],
+  ['otros-ingresos', 'monedas', 'Otros ingresos', []],
 ];
 
 function slug(s: string): string {

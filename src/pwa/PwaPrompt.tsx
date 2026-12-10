@@ -24,7 +24,7 @@ export function PwaPrompt() {
         </>
       ) : (
         <>
-          <span>✅ Lista para usar sin conexión.</span>
+          <span>Lista para usar sin conexión.</span>
           <button className="link small" onClick={() => setOfflineReady(false)}>OK</button>
         </>
       )}

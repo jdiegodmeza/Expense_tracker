@@ -1,3 +1,5 @@
+import { CreditCard } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AdjustBalance } from '../../components/AdjustBalance';
@@ -33,7 +35,7 @@ export function CardSummary({ card, status }: { card: Account; status: CardStatu
   const { next } = status;
   return (
     <Link to={`/tarjeta/${card.id}`} className="card-summary">
-      <div className="goal-head"><strong>🪪 {card.name}</strong><span className="small muted">Disponible {formatMoney(status.available)}</span></div>
+      <div className="goal-head"><strong className="inline-ico"><Ico as={CreditCard} size={16} /> {card.name}</strong><span className="small muted">Disponible {formatMoney(status.available)}</span></div>
       <div className="progress"><div style={{ width: `${status.usedPct}%` }} className={status.usedPct >= 90 ? 'over' : ''} /></div>
       <div className="goal-head small">
         <span>Deuda <span className="money">{formatMoney(status.debt)}</span></span>
@@ -66,7 +68,7 @@ export function CardPage() {
   return (
     <div className="page">
       <Link to="/" className="back-link">‹ Inicio</Link>
-      <PageHeader title={`🪪 ${card.name}`} />
+      <PageHeader title={card.name} />
 
       <section className="card">
         <div className="totals three">
@@ -92,7 +94,7 @@ export function CardPage() {
             <button className="btn primary block" onClick={() => pay(next.amount)}>Pagar tarjeta</button>
           </>
         ) : (
-          <p>✅ No tienes nada pendiente por pagar.</p>
+          <p>No tienes nada pendiente por pagar.</p>
         )}
         <p className="muted small">El pago se registra como transferencia desde tu cuenta hacia la tarjeta, y cuenta como gasto en tu resumen.</p>
       </section>
@@ -129,7 +131,7 @@ export function CardPage() {
             {charges.map((t) => (
               <li key={t.id} onClick={() => navigate(`/editar/${t.id}`)} style={{ cursor: 'pointer' }}>
                 <div className="grow">
-                  <strong>{categories.get(t.categoryId ?? '')?.icon} {t.counterparty || categories.get(t.categoryId ?? '')?.name || 'Compra'}</strong>
+                  <strong>{t.counterparty || categories.get(t.categoryId ?? '')?.name || 'Compra'}</strong>
                   <small className="muted block">{formatDate(t.date)}{t.installments ? ` · ${t.installments} cuotas` : ''}</small>
                 </div>
                 <Money cents={t.amount} />

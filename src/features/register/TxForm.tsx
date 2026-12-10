@@ -1,3 +1,5 @@
+import { ArrowRightLeft, Banknote, Camera, CreditCard, Smartphone, WalletCards, type LucideIcon } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { isCreditCard } from '../../domain/credit';
 import { lastPaidAfterUndo } from '../../domain/recurring';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,7 +14,7 @@ import { formatMoney } from '../../domain/money';
 import { useAccountMap, useAccounts, useCategories, useSettings, useTransactions } from '../../hooks';
 import { AccountSelect } from '../onboarding/Onboarding';
 
-const METHOD_ICON: Record<PaymentMethod, string> = { debito: '💳', credito: '🪪', transferencia: '🔁', yape: '📲', efectivo: '💵' };
+const METHOD_ICON: Record<PaymentMethod, LucideIcon> = { debito: CreditCard, credito: WalletCards, transferencia: ArrowRightLeft, yape: Smartphone, efectivo: Banknote };
 
 const INSTALLMENT_OPTIONS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 18, 24, 36];
 
@@ -152,7 +154,7 @@ export function TxForm() {
       allTxs ?? [],
     );
     if (dups.length > 0 && !confirm(
-      `⚠️ Parece duplicado: ya existe un movimiento de ${formatMoney(draft.amount)} el ${formatDate(draft.date)}` +
+      `Parece duplicado: ya existe un movimiento de ${formatMoney(draft.amount)} el ${formatDate(draft.date)}` +
       `${draft.counterparty ? ` en "${draft.counterparty}"` : ''}. ¿Guardar de todas formas?`,
     )) return;
 
@@ -209,7 +211,7 @@ export function TxForm() {
     if (editing) navigate(-1);
     else if (another) {
       setDraft({ ...defaultDraft({ ...settings, lastMethod: draft.method }, accounts), type: draft.type, date: draft.date });
-      setToast('✅ Guardado');
+      setToast('Guardado');
       setTimeout(() => setToast(''), 1800);
     } else navigate('/');
   };
@@ -237,10 +239,10 @@ export function TxForm() {
   return (
     <div className="page">
       <PageHeader title={editing ? 'Editar movimiento' : 'Registrar'} right={!editing && (
-        <button className="btn small ghost" onClick={() => navigate('/registrar/foto')} title="Desde captura o foto">📷 Desde foto</button>
+        <button className="btn small ghost" onClick={() => navigate('/registrar/foto')} title="Desde captura o foto"><Ico as={Camera} size={16} /> Desde foto</button>
       )} />
       {prefill?.fromPhoto && !editing && <p className="notice">Revisa y corrige los datos detectados antes de guardar.</p>}
-      {prefill?.wishId && !editing && <p className="notice">🛍️ Registra el gasto con el precio real. Al guardar, el deseo se marcará como comprado{' '}y su meta (si tiene) se cerrará.</p>}
+      {prefill?.wishId && !editing && <p className="notice">Registra el gasto con el precio real. Al guardar, el deseo se marcará como comprado{' '}y su meta (si tiene) se cerrará.</p>}
 
       <form className="form" onSubmit={(e) => { e.preventDefault(); save(false); }}>
         <Segmented value={draft.type} onChange={changeType} options={[
@@ -268,7 +270,7 @@ export function TxForm() {
               <div className="chips">
                 {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => (
                   <button key={m} type="button" className={`chip ${draft.method === m ? 'active' : ''}`} onClick={() => changeMethod(m)}>
-                    {METHOD_ICON[m]} {METHOD_LABEL[m]}
+                    <Ico as={METHOD_ICON[m]} size={16} /> {METHOD_LABEL[m]}
                   </button>
                 ))}
               </div>
@@ -285,14 +287,14 @@ export function TxForm() {
                     ))}
                   </select>
                 </Field>
-                <p className="notice small">🪪 Compra con tarjeta de crédito: usa tu línea ahora y cuenta como gasto en tu resumen cuando pagues la tarjeta.</p>
+                <p className="notice small">Compra con tarjeta de crédito: usa tu línea ahora y cuenta como gasto en tu resumen cuando pagues la tarjeta.</p>
               </>
             )}
             <div className="row2">
               <Field label="Categoría">
                 <select value={draft.categoryId} onChange={(e) => setDraft({ ...draft, categoryId: e.target.value, subcategoryId: '' })}>
                   <option value="" disabled>Elegir…</option>
-                  {mains.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+                  {mains.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </Field>
               <Field label="Subcategoría">

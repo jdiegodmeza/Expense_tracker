@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { FolderOpen } from 'lucide-react';
+import { Ico } from './Icon';
+import { useRef, useState, type ReactNode } from 'react';
 import { restoreBackup, validateBackup } from '../backup/backup';
 import { formatDate, todayISO } from '../domain/dates';
 
 /** Botón "elegir archivo de respaldo" que valida, confirma y restaura. Se usa en Ajustes y en la bienvenida. */
-export function RestoreButton({ label = '📂 Elegir archivo de respaldo', className = 'btn ghost', onDone }: {
-  label?: string; className?: string; onDone?: (ok: boolean, text: string) => void;
+export function RestoreButton({ label = <><Ico as={FolderOpen} /> Elegir archivo de respaldo</>, className = 'btn ghost', onDone }: {
+  label?: ReactNode; className?: string; onDone?: (ok: boolean, text: string) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -28,7 +30,7 @@ export function RestoreButton({ label = '📂 Elegir archivo de respaldo', class
     setBusy(true);
     try {
       await restoreBackup(backup, { keepPin });
-      onDone?.(true, '✅ Respaldo restaurado.');
+      onDone?.(true, 'Respaldo restaurado.');
     } catch (e) {
       onDone?.(false, `No se pudo restaurar: ${(e as Error).message}. Tus datos actuales no se modificaron.`);
     } finally {

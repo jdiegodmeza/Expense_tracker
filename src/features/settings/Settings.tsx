@@ -1,3 +1,5 @@
+import { CalendarDays, HardDriveDownload, Landmark, Lock, Repeat, Smartphone, Tags } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { Field, PageHeader, Segmented } from '../../components/ui';
@@ -40,29 +42,29 @@ function SettingsHome() {
     <div className="page">
       <PageHeader title="Ajustes" />
       <nav className="card list menu">
-        <Link to="cuentas">🏦 Cuentas <span>›</span></Link>
-        <Link to="categorias">🏷️ Categorías <span>›</span></Link>
-        <Link to="feriados">📅 Feriados <span>›</span></Link>
-        <Link to="/pagos">🔁 Pagos recurrentes <span>›</span></Link>
-        <Link to="respaldo">💾 Respaldo y exportación <span>›</span></Link>
-        <Link to="app">📲 App: instalar y sin conexión <span>›</span></Link>
-        <Link to="pin">🔒 PIN de bloqueo <span>{settings.pinHash ? 'Activado ›' : '›'}</span></Link>
+        <Link to="cuentas"><span><Ico as={Landmark} /> Cuentas</span> <span>›</span></Link>
+        <Link to="categorias"><span><Ico as={Tags} /> Categorías</span> <span>›</span></Link>
+        <Link to="feriados"><span><Ico as={CalendarDays} /> Feriados</span> <span>›</span></Link>
+        <Link to="/pagos"><span><Ico as={Repeat} /> Pagos recurrentes</span> <span>›</span></Link>
+        <Link to="respaldo"><span><Ico as={HardDriveDownload} /> Respaldo y exportación</span> <span>›</span></Link>
+        <Link to="app"><span><Ico as={Smartphone} /> App: instalar y sin conexión</span> <span>›</span></Link>
+        <Link to="pin"><span><Ico as={Lock} /> PIN de bloqueo</span> <span>{settings.pinHash ? 'Activado ›' : '›'}</span></Link>
       </nav>
 
       <section className="card form">
         <h3>Métodos de pago</h3>
-        <Field label="💳 Tarjeta de débito descuenta de">
+        <Field label="Tarjeta de débito descuenta de">
           <AccountSelect accounts={nonCash} value={settings.debitAccountId} onChange={(id) => db.settings.update('app', { debitAccountId: id })} />
         </Field>
-        <Field label="📲 Yape está vinculado a">
+        <Field label="Yape está vinculado a">
           <AccountSelect accounts={nonCash} value={settings.yapeAccountId} onChange={(id) => db.settings.update('app', { yapeAccountId: id })} />
         </Field>
         {creditCards.length > 0 && (
-          <Field label="🪪 Tarjeta de crédito por defecto">
+          <Field label="Tarjeta de crédito por defecto">
             <AccountSelect accounts={creditCards} value={settings.creditAccountId ?? creditCards[0].id} onChange={(id) => db.settings.update('app', { creditAccountId: id })} />
           </Field>
         )}
-        <Field label="💼 Recibo el sueldo en">
+        <Field label="Recibo el sueldo en">
           <AccountSelect accounts={nonCash} value={settings.salaryAccountId} onChange={(id) => db.settings.update('app', { salaryAccountId: id })} />
         </Field>
       </section>
