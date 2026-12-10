@@ -6,6 +6,7 @@ import type { PeriodMode } from '../../domain/periods';
 import { useAccounts, useSettings } from '../../hooks';
 import { AccountSelect } from '../onboarding/Onboarding';
 import { AccountsSettings } from './AccountsSettings';
+import { BackupSettings } from './BackupSettings';
 import { CategoriesSettings } from './CategoriesSettings';
 import { HolidaysSettings } from './HolidaysSettings';
 
@@ -16,6 +17,7 @@ export function SettingsRoutes() {
       <Route path="cuentas" element={<AccountsSettings />} />
       <Route path="categorias" element={<CategoriesSettings />} />
       <Route path="feriados" element={<HolidaysSettings />} />
+      <Route path="respaldo" element={<BackupSettings />} />
     </Routes>
   );
 }
@@ -34,7 +36,7 @@ function SettingsHome() {
         <Link to="categorias">🏷️ Categorías <span>›</span></Link>
         <Link to="feriados">📅 Feriados <span>›</span></Link>
         <div className="disabled">🔁 Pagos recurrentes <small>(Fase 4)</small></div>
-        <div className="disabled">💾 Respaldo y exportación <small>(Fase 4)</small></div>
+        <Link to="respaldo">💾 Respaldo y exportación <span>›</span></Link>
         <div className="disabled">🔒 PIN de bloqueo <small>(Fase 4)</small></div>
       </nav>
 

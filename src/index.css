@@ -161,3 +161,4 @@ input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color:
 .raw-text { margin-top: 10px; }
 .raw-text pre { white-space: pre-wrap; font-size: .8rem; background: var(--bg); padding: 8px; border-radius: 8px; max-height: 260px; overflow: auto; }
 progress { accent-color: var(--primary); height: 10px; }
+.backup-reminder { display: block; text-decoration: none; color: var(--text); margin-bottom: 12px; }

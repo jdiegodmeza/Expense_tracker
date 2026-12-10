@@ -9,7 +9,7 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 | 1 | Configuración inicial, cuentas, registro manual, categorías, historial y resumen | ✅ |
 | 2 | Registro desde captura o foto (OCR con Tesseract.js) | ✅ |
 | 3 | Ahorro, metas y lista de deseos | ⏳ |
-| 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | ⏳ |
+| 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | 🟡 Respaldo ✅ · recurrentes y PIN pendientes |
 | 5 | PWA instalable y despliegue | ⏳ |
 
 ## Requisitos
@@ -57,11 +57,21 @@ En **Registrar › 📷 Desde foto** subes una captura de Yape, de una transfere
 
 La imagen **no se guarda**. Los archivos del OCR (motor y modelos `spa` y `eng`, ~5 MB descargados una vez) se copian a `public/ocr/` desde `node_modules` al correr `npm run dev` o `npm run build` (script `scripts/copy-ocr-assets.mjs`), así no dependen de ningún servicio externo.
 
+## Respaldo
+
+Tus datos viven solo en el navegador donde usas la app. **Ajustes › Respaldo y exportación**:
+
+- **Guardar en Drive o compartir / Descargar archivo:** crea un respaldo completo en JSON (cuentas, movimientos, categorías, feriados, metas, deseos, recurrentes y ajustes).
+- **Restaurar respaldo:** reemplaza todos los datos del dispositivo por los del archivo. En un celular nuevo, usa **"Restaurar un respaldo"** en la pantalla de bienvenida.
+- **Exportar movimientos (CSV):** para Excel, con separador `;`, UTF-8 con BOM y montos con punto decimal.
+- Si pasan más de 7 días sin respaldo, Inicio muestra un recordatorio.
+
 ## Estructura
 
 ```
 src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
+├─ backup/      respaldo JSON, restauración y CSV
 ├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
 ├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados
 ├─ components/  componentes reutilizables (formularios, hojas, navegación)
