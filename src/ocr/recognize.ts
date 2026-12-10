@@ -6,12 +6,25 @@ import { preprocessImage, type PreprocessOptions } from './preprocess';
  * OCR en el dispositivo con Tesseract.js (español + inglés).
  * Todos los archivos (worker, núcleo WASM, idiomas) se sirven desde /ocr de la
  * propia app. Tesseract guarda los idiomas en IndexedDB tras la primera carga,
- * y el service worker (Fase 5) guarda el resto, así funciona sin conexión.
+ * y el service worker guarda el resto, así funciona sin conexión.
  */
 let workerPromise: Promise<Worker> | null = null;
 let progressCb: ((p: number, status: string) => void) | null = null;
 
 const asset = (p: string) => new URL(`ocr/${p}`, document.baseURI).href;
+
+/**
+ * Descarga y deja listo el motor de lectura (para usarlo luego sin conexión).
+ * El service worker guarda los archivos y Tesseract guarda los idiomas en IndexedDB.
+ */
+export async function prepareOcr(onProgress?: (p: number, status: string) => void): Promise<void> {
+  progressCb = (p, s) => onProgress?.(p, STATUS_ES[s] ?? s);
+  try {
+    await getWorker();
+  } finally {
+    progressCb = null;
+  }
+}
 
 function getWorker(): Promise<Worker> {
   if (!workerPromise) {
@@ -19,6 +32,8 @@ function getWorker(): Promise<Worker> {
       workerPath: asset('worker.min.js'),
       corePath: asset('core'),
       langPath: asset('lang'),
+      // Worker cargado desde su URL (no como blob) para que el service worker lo sirva sin conexión.
+      workerBlobURL: false,
       logger: (m) => progressCb?.(m.progress, m.status),
     }).catch((e) => {
       workerPromise = null; // permitir reintentar
