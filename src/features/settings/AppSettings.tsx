@@ -4,6 +4,7 @@ import { prepareOcr } from '../../ocr/recognize';
 import {
   canInstall, isStandalone, isStoragePersisted, onInstallChange, promptInstall, requestPersistentStorage,
 } from '../../pwa/install';
+import { isNative } from '../../native';
 import { BackLink } from './BackLink';
 
 /** Ajustes › App: instalar, uso sin conexión y almacenamiento. */
@@ -15,6 +16,8 @@ export function AppSettings() {
 
   useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
   useEffect(() => { void isStoragePersisted().then(setPersisted); }, []);
+
+  if (isNative) return <NativeAppInfo />;
 
   const prepare = async () => {
     setOcr({ state: 'busy', text: 'Descargando…' });
@@ -75,6 +78,32 @@ export function AppSettings() {
         <p className="muted small">Aun así, haz respaldos: si borras los datos de Chrome o desinstalas la app, se pierden.</p>
       </section>
 
+      <p className="muted small center">Versión {__APP_VERSION__}</p>
+    </div>
+  );
+}
+
+/** Ajustes › App dentro del APK: no hay nada que instalar ni descargar. */
+function NativeAppInfo() {
+  return (
+    <div className="page">
+      <BackLink />
+      <PageHeader title="App" />
+      <section className="card">
+        <p>✅ Estás usando la app de Android (APK).</p>
+        <p className="muted small">
+          Todo viene incluido: la app y la lectura de fotos funcionan sin conexión desde el primer día.
+          Tus datos se guardan solo dentro de esta app.
+        </p>
+      </section>
+      <section className="card">
+        <h3>🔄 Actualizar</h3>
+        <p className="muted small">
+          Las versiones nuevas no se instalan solas. Descarga el APK más reciente desde la página
+          <b> Releases</b> del repositorio en GitHub e instálalo encima de este: tus datos se conservan.
+        </p>
+        <p className="muted small">Si desinstalas la app, sus datos se borran: haz un respaldo antes.</p>
+      </section>
       <p className="muted small center">Versión {__APP_VERSION__}</p>
     </div>
   );
