@@ -8,7 +8,7 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 |---|---|---|
 | 1 | Configuración inicial, cuentas, registro manual, categorías, historial y resumen | ✅ |
 | 2 | Registro desde captura o foto (OCR con Tesseract.js) | ✅ |
-| 3 | Ahorro, metas y lista de deseos | ⏳ |
+| 3 | Ahorro, metas y lista de deseos | ✅ |
 | 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | 🟡 Respaldo ✅ · recurrentes y PIN pendientes |
 | 5 | PWA instalable y despliegue | ⏳ |
 
@@ -69,6 +69,15 @@ Tus datos viven solo en el navegador donde usas la app. **Ajustes › Respaldo y
 - **Exportar movimientos (CSV):** para Excel, con separador `;`, UTF-8 con BOM y montos con punto decimal.
 - Si pasan más de 7 días sin respaldo, Inicio muestra un recordatorio.
 
+## Ahorro, metas y lista de deseos
+
+Pestaña **Ahorro** (🐷):
+
+- **Arriba:** cuánto tienes ahorrado (suma de las cuentas marcadas como de ahorro), cuánto está asignado a metas y cuánto queda sin asignar.
+- **Metas:** nombre, monto objetivo, fecha objetivo opcional y monto asignado. Lo asignado sale de tu saldo de ahorro: la suma de todas las metas no puede superarlo. Cada meta muestra barra de progreso, cuánto falta y, si tiene fecha, cuánto asignar por mes para llegar a tiempo. Al cumplirla puedes cerrarla.
+- **Deseos:** artículo, precio estimado, prioridad (alta, media, baja), enlace y nota. Puedes **crear una meta** a partir de un deseo o **vincularlo** a una existente. **✔ Comprado** abre el formulario de gasto prellenado; al guardarlo, el deseo se cierra (y su meta vinculada también). Si eliminas ese gasto, el deseo vuelve a pendiente.
+- Inicio muestra el progreso de tus metas abiertas.
+
 ## Estructura
 
 ```
@@ -76,9 +85,9 @@ src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
 ├─ backup/      respaldo JSON, restauración y CSV
 ├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
-├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados
+├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados, metas
 ├─ components/  componentes reutilizables (formularios, hojas, navegación)
-├─ features/    pantallas: onboarding, dashboard, register, history, settings
+├─ features/    pantallas: onboarding, dashboard, register, history, savings, settings
 └─ hooks.ts     lectura reactiva de la base de datos
 ```
 

@@ -174,6 +174,21 @@ Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Ya
 
 **Si algo sale mal:** abre **"Ver texto leído"**, toca **📋 Copiar texto** y envíalo (puedes borrar datos sensibles como números de operación). Con eso se ajusta el lector para los formatos de tu banco.
 
+### Fase 3: Ahorro, metas y lista de deseos
+
+Necesitas al menos una cuenta marcada como **"Es cuenta de ahorro"** con saldo (con los datos de ejemplo ya tienes "Interbank Ahorro").
+
+- [ ] **Totales:** en **🐷 Ahorro** verás *Ahorrado*, *En metas* y *Sin asignar*. *Ahorrado* debe coincidir con el total ahorrado de Inicio.
+- [ ] **Nueva meta:** crea "Bola nueva", objetivo S/ 900, fecha dentro de 6 meses, asignado S/ 300. Debe mostrar 33 %, "Faltan S/ 600.00" y "Necesitas asignar S/ 100.00 por mes (6 meses)".
+- [ ] **Límite:** intenta asignar más que tu saldo de ahorro: aparece un error y no deja guardar.
+- [ ] **Asignar:** en una meta toca **Asignar** y prueba los botones +S/ 50, +S/ 100, **Completar meta** y **Liberar todo**.
+- [ ] **Meta cumplida:** al llegar al 100 % aparece 🎉 y la opción de cerrarla. Las cerradas quedan en "Ver metas cerradas".
+- [ ] **Deseo:** en la pestaña **Deseos** crea "Zapatos de bowling", S/ 450, prioridad alta. Los deseos se ordenan por prioridad.
+- [ ] **Crear meta desde deseo / Vincular a meta:** el deseo muestra la barra de la meta vinculada.
+- [ ] **✔ Comprado:** se abre el formulario de gasto con el monto y la nota. Elige categoría y guarda: el deseo pasa a "comprados" y su meta se cierra.
+- [ ] **Deshacer:** en "comprados" toca **Ver gasto** y elimínalo: el deseo vuelve a pendiente.
+- [ ] **Inicio:** la tarjeta **Metas de ahorro** muestra el progreso de tus metas abiertas.
+
 ### Empezar de cero
 **Ajustes › Datos › Borrar todos los datos.** Vuelve al asistente inicial.
 
