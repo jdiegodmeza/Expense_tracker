@@ -39,7 +39,11 @@ jobs:
       - run: npm test
 
       - name: Compilar la app web y copiarla al proyecto Android
-        run: npm run build:apk
+        run: |
+          npm run build:apk
+          # El OCR debe ir dentro del APK para funcionar sin conexión.
+          test -f android/app/src/main/assets/public/ocr/lang/spa.traineddata.gz
+          test -f android/app/src/main/assets/public/ocr/worker.min.js
 
       - name: Preparar la llave de firma
         if: env.HAS_KEY == 'true'
