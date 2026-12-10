@@ -12,7 +12,10 @@ import { Field, Money, MoneyInput, Sheet } from './ui';
 export function AdjustBalance({ account, current, onClose }: {
   account: Account; current: number; onClose: () => void;
 }) {
-  const [real, setReal] = useState<number | null>(current);
+  // En tarjetas de crédito se escribe la DEUDA (positiva); el saldo de la tarjeta es su negativo.
+  const isCard = account.kind === 'credito';
+  const [input, setInput] = useState<number | null>(isCard ? -current : current);
+  const real = input == null ? null : isCard ? -input : input;
   const diff = real == null ? 0 : real - current;
 
   const save = async () => {
@@ -21,7 +24,8 @@ export function AdjustBalance({ account, current, onClose }: {
       const now = Date.now();
       await db.transactions.add({
         id: newId(), date: todayISO(), amount: diff, type: 'ajuste', accountId: account.id,
-        counterparty: '', note: `Ajuste: saldo real ${formatMoney(real)}`, createdAt: now, updatedAt: now,
+        counterparty: '', note: isCard ? `Ajuste: deuda real ${formatMoney(-real)}` : `Ajuste: saldo real ${formatMoney(real)}`,
+        createdAt: now, updatedAt: now,
       });
     }
     onClose();
@@ -29,9 +33,9 @@ export function AdjustBalance({ account, current, onClose }: {
 
   return (
     <Sheet title={`Ajustar saldo · ${account.name}`} onClose={onClose}>
-      <p className="muted">Saldo en la app: <Money cents={current} /></p>
-      <Field label="Saldo real que ves en el banco">
-        <MoneyInput value={real} onChange={setReal} autoFocus allowNegative />
+      <p className="muted">{isCard ? 'Deuda en la app' : 'Saldo en la app'}: <Money cents={isCard ? -current : current} /></p>
+      <Field label={isCard ? 'Deuda real que ves en el banco' : 'Saldo real que ves en el banco'}>
+        <MoneyInput value={input} onChange={setInput} autoFocus allowNegative={!isCard} />
       </Field>
       <p>Diferencia: <Money cents={diff} colored /></p>
       <p className="muted small">Se registrará un "ajuste de saldo" con fecha de hoy. No aparece como gasto ni ingreso en los resúmenes.</p>

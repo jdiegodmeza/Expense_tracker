@@ -214,6 +214,17 @@ Necesitas la app publicada por HTTPS (GitHub Pages o tu servidor con Tailscale; 
 - [ ] **Actualización:** cuando se publique una versión nueva, al abrir la app aparece **"Hay una versión nueva"** › **Actualizar**.
 - [ ] **Proteger mis datos:** en Ajustes › App debe decir que el navegador protege tus datos (en la app instalada suele concederse solo).
 
+### Tarjetas de crédito
+
+Con los datos de ejemplo ya tienes la tarjeta **Visa BCP** (línea S/ 6,000, cierre el 20, pago el 15).
+
+- [ ] **Inicio:** aparece *Deuda tarjetas* y la tarjeta con su línea usada y el próximo pago.
+- [ ] **Página de la tarjeta:** toca la tarjeta: deuda, disponible, monto a pagar y fecha límite, ciclo actual y compras en cuotas.
+- [ ] **Pagar tarjeta:** abre una transferencia prellenada hacia la tarjeta. Al guardar baja la deuda y el resumen dice "Los gastos incluyen S/ … de pagos de tarjeta".
+- [ ] **Compra en cuotas:** registra un gasto con método **Tarjeta de crédito** y 3 cuotas: aparece en *Compras en cuotas* con el monto por mes.
+- [ ] **No cuenta dos veces:** una compra con tarjeta no sube los *Gastos* del resumen; el pago sí.
+- [ ] **Nueva tarjeta:** en Ajustes › Cuentas, tipo *Tarjeta de crédito*: pide línea, día de cierre y último día de pago.
+
 ### Empezar de cero
 **Ajustes › Datos › Borrar todos los datos.** Vuelve al asistente inicial.
 

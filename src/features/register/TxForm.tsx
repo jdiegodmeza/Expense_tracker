@@ -1,3 +1,4 @@
+import { isCreditCard } from '../../domain/credit';
 import { lastPaidAfterUndo } from '../../domain/recurring';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -11,11 +12,15 @@ import { formatMoney } from '../../domain/money';
 import { useAccountMap, useAccounts, useCategories, useSettings, useTransactions } from '../../hooks';
 import { AccountSelect } from '../onboarding/Onboarding';
 
-const METHOD_ICON: Record<PaymentMethod, string> = { debito: '💳', transferencia: '🔁', yape: '📲', efectivo: '💵' };
+const METHOD_ICON: Record<PaymentMethod, string> = { debito: '💳', credito: '🪪', transferencia: '🔁', yape: '📲', efectivo: '💵' };
+
+const INSTALLMENT_OPTIONS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 18, 24, 36];
 
 /** Datos que otras pantallas (OCR, deseos, recurrentes) pueden pasar para prellenar el formulario. */
 export type TxPrefill = Partial<Pick<Transaction,
-  'type' | 'amount' | 'date' | 'time' | 'counterparty' | 'note' | 'categoryId' | 'subcategoryId' | 'method' | 'accountId'>> & {
+  'type' | 'amount' | 'date' | 'time' | 'counterparty' | 'note' | 'categoryId' | 'subcategoryId' | 'method' | 'accountId' | 'toAccountId'>> & {
+  /** Viene de leer una foto (muestra el aviso de revisar los datos). */
+  fromPhoto?: boolean;
   /** Nombre tal como lo leyó el OCR, para aprender si el usuario lo corrige. */
   ocrCounterparty?: string;
   /** Deseo que se está comprando: al guardar, queda como comprado. */
@@ -27,6 +32,7 @@ export function accountForMethod(method: PaymentMethod, s: Settings, accounts: A
   const exists = (id?: string) => (id && accounts.some((a) => a.id === id) ? id : undefined);
   switch (method) {
     case 'debito': return exists(s.debitAccountId);
+    case 'credito': return exists(s.creditAccountId) ?? accounts.find((a) => a.kind === 'credito' && !a.archived)?.id;
     case 'yape': return exists(s.yapeAccountId);
     case 'efectivo': return accounts.find((a) => a.kind === 'efectivo')?.id;
     case 'transferencia': return exists(s.lastTransferAccountId) ?? exists(s.salaryAccountId);
@@ -45,6 +51,7 @@ interface Draft {
   subcategoryId: string;
   counterparty: string;
   note: string;
+  installments: number; // 1 = sin cuotas (solo compras con tarjeta de crédito)
 }
 
 export function TxForm() {
@@ -76,7 +83,7 @@ export function TxForm() {
           type: tx.type, amount: tx.amount, date: tx.date, time: tx.time,
           method: tx.method ?? 'transferencia', accountId: tx.accountId, toAccountId: tx.toAccountId ?? '',
           categoryId: tx.categoryId ?? '', subcategoryId: tx.subcategoryId ?? '',
-          counterparty: tx.counterparty, note: tx.note,
+          counterparty: tx.counterparty, note: tx.note, installments: tx.installments ?? 1,
         });
       } else {
         setDraft(defaultDraft(settings, accounts, prefill));
@@ -162,6 +169,8 @@ export function TxForm() {
       categoryId: isTransfer ? undefined : draft.categoryId,
       subcategoryId: isTransfer ? undefined : draft.subcategoryId || undefined,
       method: draft.method,
+      installments: draft.type === 'gasto' && isCreditCard(accountMap.get(draft.accountId)) && draft.installments > 1
+        ? draft.installments : undefined,
       counterparty: draft.counterparty.trim(),
       note: draft.note.trim(),
       createdAt: now,
@@ -230,7 +239,7 @@ export function TxForm() {
       <PageHeader title={editing ? 'Editar movimiento' : 'Registrar'} right={!editing && (
         <button className="btn small ghost" onClick={() => navigate('/registrar/foto')} title="Desde captura o foto">📷 Desde foto</button>
       )} />
-      {prefill && !editing && !prefill.wishId && <p className="notice">Revisa y corrige los datos detectados antes de guardar.</p>}
+      {prefill?.fromPhoto && !editing && <p className="notice">Revisa y corrige los datos detectados antes de guardar.</p>}
       {prefill?.wishId && !editing && <p className="notice">🛍️ Registra el gasto con el precio real. Al guardar, el deseo se marcará como comprado{' '}y su meta (si tiene) se cerrará.</p>}
 
       <form className="form" onSubmit={(e) => { e.preventDefault(); save(false); }}>
@@ -267,6 +276,18 @@ export function TxForm() {
             <Field label="Cuenta">
               <AccountSelect accounts={accounts} value={draft.accountId} onChange={(v) => set('accountId', v)} />
             </Field>
+            {draft.type === 'gasto' && isCreditCard(accountMap.get(draft.accountId)) && (
+              <>
+                <Field label="Cuotas">
+                  <select value={draft.installments} onChange={(e) => set('installments', Number(e.target.value))}>
+                    {INSTALLMENT_OPTIONS.map((n) => (
+                      <option key={n} value={n}>{n === 1 ? 'Sin cuotas (1 pago)' : `${n} cuotas${draft.amount ? ` de ${formatMoney(Math.floor(draft.amount / n))}` : ''}`}</option>
+                    ))}
+                  </select>
+                </Field>
+                <p className="notice small">🪪 Compra con tarjeta de crédito: usa tu línea ahora y cuenta como gasto en tu resumen cuando pagues la tarjeta.</p>
+              </>
+            )}
             <div className="row2">
               <Field label="Categoría">
                 <select value={draft.categoryId} onChange={(e) => setDraft({ ...draft, categoryId: e.target.value, subcategoryId: '' })}>
@@ -292,7 +313,7 @@ export function TxForm() {
                 <AccountSelect accounts={accounts} value={draft.toAccountId} onChange={(v) => set('toAccountId', v)} />
               </Field>
             </div>
-            {tk && <p className="notice">{TRANSFER_KIND_LABEL[tk]} · no cuenta como gasto ni ingreso.</p>}
+            {tk && <p className="notice">{TRANSFER_KIND_LABEL[tk]} · {tk === 'pago_tarjeta' ? 'cuenta como gasto en tu resumen (las compras con la tarjeta no se cuentan aparte).' : 'no cuenta como gasto ni ingreso.'}</p>}
           </>
         )}
 
@@ -335,7 +356,8 @@ function defaultDraft(s: Settings, accounts: Account[], p?: TxPrefill): Draft {
     time: p?.time,
     method,
     accountId: p?.accountId ?? accountForMethod(method, s, accounts) ?? accounts[0]?.id ?? '',
-    toAccountId: '',
+    toAccountId: p?.toAccountId ?? '',
+    installments: 1,
     categoryId: p?.categoryId ?? '',
     subcategoryId: p?.subcategoryId ?? '',
     counterparty: p?.counterparty ?? '',

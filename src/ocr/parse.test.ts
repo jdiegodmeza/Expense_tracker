@@ -116,3 +116,11 @@ it('una constancia de transferencia con "Referencia:" no se confunde con voucher
   const r = parseOcrText('Constancia de transferencia\nMonto transferido\nS/ 300.00\nReferencia: 998877\nDestino\nAna Torres', TODAY);
   expect(r).toMatchObject({ kind: 'transferencia', method: 'transferencia', amount: 30000 });
 });
+
+describe('voucher de tarjeta de crédito', () => {
+  it('detecta el método tarjeta de crédito', () => {
+    const r = parseOcrText(`NIUBIZ\nRESTAURANTE EL FARO\nVISA CREDITO\n**** **** **** 1234\nFECHA 05/12/26 HORA 20:15\nIMPORTE S/ 86.50\nAPROBADO`);
+    expect(r).toMatchObject({ kind: 'voucher', method: 'credito', amount: 8650 });
+    expect(r.warning).toBeUndefined();
+  });
+});

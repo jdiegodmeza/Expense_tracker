@@ -7,6 +7,7 @@ import { PwaPrompt } from './pwa/PwaPrompt';
 import { initDatabase } from './db/db';
 import { todayISO } from './domain/dates';
 import { periodOf } from './domain/periods';
+import { CardPage } from './features/cards/CardPage';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { History } from './features/history/History';
 import { Onboarding } from './features/onboarding/Onboarding';
@@ -55,6 +56,7 @@ function Shell() {
             <Route path="/historial" element={<History />} />
             <Route path="/ahorro" element={<Savings />} />
             <Route path="/pagos" element={<RecurringPage />} />
+            <Route path="/tarjeta/:id" element={<CardPage />} />
             <Route path="/ajustes/*" element={<SettingsRoutes />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

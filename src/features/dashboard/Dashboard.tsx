@@ -7,6 +7,8 @@ import { Empty, Money, PageHeader } from '../../components/ui';
 import type { Account } from '../../db/types';
 import { needsBackupReminder } from '../../backup/backup';
 import { computeTotals } from '../../domain/balances';
+import { cardStatus } from '../../domain/credit';
+import { CardSummary, dueLabel } from '../cards/CardPage';
 import { formatMoney } from '../../domain/money';
 import { goalProgress } from '../../domain/goals';
 import { upcoming } from '../../domain/recurring';
@@ -33,10 +35,15 @@ export function Dashboard() {
   const recurring = useRecurring();
   const next = useMemo(() => upcoming(recurring ?? [], todayISO()), [recurring]);
   const dueSoon = next.filter((x) => x.info.soon);
+  // Tarjetas de crédito con su estado (deuda, próximo pago).
+  const cards = useMemo(() => (accounts && txs
+    ? accounts.filter((a) => a.kind === 'credito').map((card) => ({ card, status: cardStatus(card, txs, todayISO()) }))
+    : []), [accounts, txs]);
+  const cardsDue = cards.filter(({ status: s }) => s.next.amount > 0 && (s.next.overdue || s.next.daysLeft <= 3));
 
   const totals = useMemo(() => (accounts && txs ? computeTotals(accounts, txs) : null), [accounts, txs]);
   const summary = useMemo(() => (txs && period ? summarize(txs, period, accountMap) : null), [txs, period, accountMap]);
-  const byCat = useMemo(() => (txs && period ? expenseByCategory(txs, period, categoryMap) : []), [txs, period, categoryMap]);
+  const byCat = useMemo(() => (txs && period ? expenseByCategory(txs, period, categoryMap, accountMap) : []), [txs, period, categoryMap, accountMap]);
   const history = useMemo(() => {
     if (!txs || !period || !settings || !hol) return [];
     return lastPeriods(period, 6, settings.periodMode, hol).map((p) => {
@@ -57,6 +64,12 @@ export function Dashboard() {
         </Link>
       )}
 
+      {cardsDue.map(({ card, status }) => (
+        <Link key={card.id} to={`/tarjeta/${card.id}`} className="notice warn due-alert">
+          🪪 Tarjeta {card.name}: pagar {formatMoney(status.next.amount)}, {dueLabel(status)}. <strong>Ver →</strong>
+        </Link>
+      ))}
+
       {dueSoon.length > 0 && (
         <Link to="/pagos" className="notice warn due-alert">
           ⏰ {dueSoon.length === 1
@@ -67,12 +80,13 @@ export function Dashboard() {
 
       {/* Saldos por cuenta */}
       <section className="card">
-        <div className="totals">
+        <div className={`totals ${cards.length ? 'three' : ''}`}>
           <div><small>Disponible</small><Money cents={totals.available} className="big" /></div>
           <div><small>Ahorrado</small><Money cents={totals.saved} className="big savings" /></div>
+          {cards.length > 0 && <div><small>Deuda tarjetas</small><Money cents={totals.creditDebt} className="big neg" /></div>}
         </div>
         <ul className="list">
-          {accounts.map((a) => (
+          {accounts.filter((a) => a.kind !== 'credito').map((a) => (
             <li key={a.id}>
               <div className="grow">
                 <strong>{a.name}</strong>{a.isSavings && <span className="tag">Ahorro</span>}
@@ -83,6 +97,13 @@ export function Dashboard() {
           ))}
         </ul>
       </section>
+
+      {cards.length > 0 && (
+        <section className="card">
+          <h3>Tarjetas de crédito</h3>
+          {cards.map(({ card, status }) => <CardSummary key={card.id} card={card} status={status} />)}
+        </section>
+      )}
 
       <PeriodSwitcher />
 
@@ -100,6 +121,9 @@ export function Dashboard() {
           <span>Ya pasaste a ahorro</span>
           <Money cents={summary.toSavings} className="savings" />
         </div>
+        {summary.cardPayments > 0 && (
+          <p className="muted small">Los gastos incluyen {formatMoney(summary.cardPayments)} de pagos de tarjeta de crédito.</p>
+        )}
         {summary.fromSavings > 0 && (
           <div className="summary-line"><span>Retiraste de ahorro</span><Money cents={summary.fromSavings} /></div>
         )}
@@ -174,6 +198,12 @@ export function Dashboard() {
       {/* Próximos pagos */}
       <section className="card">
         <div className="goal-head"><h3>Próximos pagos</h3><Link to="/pagos" className="small">Ver todos →</Link></div>
+        {cards.filter(({ status }) => status.next.amount > 0).map(({ card, status }) => (
+          <Link key={card.id} to={`/tarjeta/${card.id}`} className="goal-head small upcoming-row">
+            <span>{status.next.overdue ? '⚠️ ' : status.next.daysLeft <= 3 ? '⏰ ' : ''}🪪 {card.name}</span>
+            <span className={status.next.overdue || status.next.daysLeft <= 3 ? 'due-badge' : 'muted'}>{formatMoney(status.next.amount)} · {dueLabel(status)}</span>
+          </Link>
+        ))}
         {next.length === 0 ? (
           <Empty>Sin pagos recurrentes. <Link to="/pagos">Agregar uno</Link></Empty>
         ) : next.slice(0, 4).map(({ r, info }) => (
