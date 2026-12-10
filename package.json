@@ -12,6 +12,7 @@
     "predev": "node scripts/copy-ocr-assets.mjs",
     "prebuild": "node scripts/copy-ocr-assets.mjs",
     "dev:http": "vite --mode http",
+    "prebuild:apk": "node scripts/copy-ocr-assets.mjs",
     "build:apk": "tsc -b && vite build --mode apk && cap sync android"
   },
   "dependencies": {
