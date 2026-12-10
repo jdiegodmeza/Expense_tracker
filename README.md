@@ -50,12 +50,15 @@ Resumen:
 
 En **Registrar › 📷 Desde foto** subes una captura de Yape o de una transferencia, o tomas una foto (botón **📸 Tomar foto**, abre la cámara directo) a un **voucher de tarjeta (POS)** o una boleta. La app:
 
-1. Preprocesa la imagen en el celular (agranda, escala de grises, contraste e inversión si el fondo es oscuro).
-2. Lee el texto con Tesseract.js (español + inglés).
+1. Preprocesa la imagen en el celular: agranda, pasa a grises, recorta el papel si la foto tiene mesa alrededor, ajusta el contraste e invierte si el fondo es oscuro.
+2. Lee el texto con Tesseract.js (español + inglés). Si falta el monto o la lectura salió con poca confianza, hace un segundo intento en blanco y negro y se queda con el mejor.
 3. Detecta monto, fecha, hora, comercio o persona, método (Yape / transferencia / débito) y si es ingreso ("Te yapearon", devoluciones). En vouchers POS (Niubiz, Izipay, VisaNet…) toma el IMPORTE o el TOTAL con propina, el nombre del comercio, y avisa si el voucher es de anulación o de tarjeta de crédito.
 4. Abre el formulario prellenado para que revises antes de guardar. Si ya registraste antes a ese comercio, sugiere su categoría.
+5. Si corriges el nombre del comercio (ej. "HIPERMERCADOS TOTTUS S.A." → "Tottus"), lo recuerda para las próximas fotos.
 
-La imagen **no se guarda**. Los archivos del OCR (motor y modelos `spa` y `eng`, ~5 MB descargados una vez) se copian a `public/ocr/` desde `node_modules` al correr `npm run dev` o `npm run build` (script `scripts/copy-ocr-assets.mjs`), así no dependen de ningún servicio externo.
+Si la foto salió de lado, los botones **↺ / ↻** la giran y la vuelven a leer. **📋 Copiar texto** copia lo leído, útil para reportar un comprobante que no se lee bien.
+
+La imagen **no se guarda**: solo vive en memoria mientras estás en esa pantalla (para poder girarla) y se descarta al salir. Los archivos del OCR (motor y modelos `spa` y `eng`, ~5 MB descargados una vez) se copian a `public/ocr/` desde `node_modules` al correr `npm run dev` o `npm run build` (script `scripts/copy-ocr-assets.mjs`), así no dependen de ningún servicio externo.
 
 ## Respaldo
 

@@ -168,7 +168,11 @@ Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Ya
 4. Toca **Revisar y guardar →**: el formulario se abre prellenado. Corrige lo necesario y guarda.
 5. Sube una captura de un comercio que ya registraste antes: la **categoría debe sugerirse sola**.
 
-**Si algo sale mal:** abre **"Ver texto leído"**, copia el texto y envíalo (puedes borrar datos sensibles como números de operación). Con eso se ajusta el lector para los formatos de tu banco.
+**Si la foto salió de lado:** usa **↺ Girar / Girar ↻**; se vuelve a leer sola.
+
+**Nombres aprendidos:** si corriges el comercio en el formulario (ej. "MINIMARKET LA ESQUINA SAC" → "La Esquina") y guardas, la próxima foto de ese comercio ya muestra "La Esquina".
+
+**Si algo sale mal:** abre **"Ver texto leído"**, toca **📋 Copiar texto** y envíalo (puedes borrar datos sensibles como números de operación). Con eso se ajusta el lector para los formatos de tu banco.
 
 ### Empezar de cero
 **Ajustes › Datos › Borrar todos los datos.** Vuelve al asistente inicial.

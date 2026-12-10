@@ -14,7 +14,10 @@ const METHOD_ICON: Record<PaymentMethod, string> = { debito: '💳', transferenc
 
 /** Datos que otras pantallas (OCR, deseos, recurrentes) pueden pasar para prellenar el formulario. */
 export type TxPrefill = Partial<Pick<Transaction,
-  'type' | 'amount' | 'date' | 'time' | 'counterparty' | 'note' | 'categoryId' | 'subcategoryId' | 'method' | 'accountId'>>;
+  'type' | 'amount' | 'date' | 'time' | 'counterparty' | 'note' | 'categoryId' | 'subcategoryId' | 'method' | 'accountId'>> & {
+  /** Nombre tal como lo leyó el OCR, para aprender si el usuario lo corrige. */
+  ocrCounterparty?: string;
+};
 
 /** Cuenta que corresponde a un método de pago según la configuración. */
 export function accountForMethod(method: PaymentMethod, s: Settings, accounts: Account[]): string | undefined {
@@ -168,9 +171,16 @@ export function TxForm() {
       tx.wishId = old?.wishId;
     }
     await db.transactions.put(tx);
+    // Si el nombre vino del OCR y el usuario lo corrigió, recordarlo para la próxima vez.
+    const ocrName = prefill?.ocrCounterparty;
+    const aliases = { ...(settings.merchantAliases ?? {}) };
+    if (!editing && ocrName && tx.counterparty && normalizeName(ocrName) !== normalizeName(tx.counterparty)) {
+      aliases[normalizeName(ocrName)] = tx.counterparty;
+    }
     // Recordar el último método (y la cuenta usada para transferencias) como valor por defecto.
     await db.settings.update('app', {
       lastMethod: draft.method,
+      merchantAliases: aliases,
       ...(draft.method === 'transferencia' ? { lastTransferAccountId: draft.accountId } : {}),
     });
 

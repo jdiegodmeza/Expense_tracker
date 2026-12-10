@@ -164,3 +164,6 @@ progress { accent-color: var(--primary); height: 10px; }
 .backup-reminder { display: block; text-decoration: none; color: var(--text); margin-bottom: 12px; }
 .notice.warn { background: #fef3c7; color: #92400e; }
 @media (prefers-color-scheme: dark) { .notice.warn { background: #451a03; color: #fde68a; } }
+.ocr-preview img { display: block; max-width: 100%; max-height: 260px; margin: 0 auto 8px; object-fit: contain; border-radius: 8px; transition: transform .2s; }
+.raw-text .btn { margin: 6px 0; }
+.right { text-align: right; }
