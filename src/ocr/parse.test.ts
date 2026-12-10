@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { parseOcrText } from './parse';
+
+const TODAY = '2026-12-08';
+
+describe('lectura de capturas y boletas', () => {
+  it('captura de Yape enviado', () => {
+    const r = parseOcrText(`¡Yapeaste!
+S/ 25
+JUAN PEREZ G.
+07 dic. 2026 | 10:30 p.m.
+DATOS DE LA TRANSACCIÓN
+Nro. de celular *** *** 123
+Código de seguridad 123
+Nro. de operación 01234567`, TODAY);
+    expect(r).toMatchObject({ amount: 2500, date: '2026-12-07', time: '22:30', counterparty: 'Juan Perez G.', method: 'yape', type: 'gasto' });
+  });
+
+  it('Yape recibido es ingreso', () => {
+    const r = parseOcrText(`¡Te yapearon!\nS/ 40.50\nMaria Lopez\n05 dic. 2026 - 08:15 am`, TODAY);
+    expect(r).toMatchObject({ amount: 4050, type: 'ingreso', counterparty: 'Maria Lopez', time: '08:15' });
+  });
+
+  it('constancia de transferencia bancaria', () => {
+    const r = parseOcrText(`Constancia de Transferencia
+Operación exitosa
+Monto transferido
+S/ 1,250.00
+Comisión S/ 0.00
+Destino
+Ramirez Torres Carlos
+Fecha y hora
+06/12/2026 14:22`, TODAY);
+    expect(r).toMatchObject({ amount: 125000, date: '2026-12-06', time: '14:22', counterparty: 'Ramirez Torres Carlos', method: 'transferencia' });
+  });
+
+  it('boleta de supermercado con subtotal e IGV', () => {
+    const r = parseOcrText(`HIPERMERCADOS TOTTUS S.A.
+RUC 20508565934
+BOLETA DE VENTA ELECTRONICA B123-0004567
+FECHA: 04/12/2026 HORA: 19:05:33
+LECHE GLORIA 6.90
+PAN FRANCES 4.50
+OP. GRAVADA 38.90
+IGV 7.00
+TOTAL S/ 45.90
+EFECTIVO S/ 50.00
+VUELTO S/ 4.10`, TODAY);
+    expect(r).toMatchObject({ amount: 4590, date: '2026-12-04', time: '19:05', counterparty: 'Hipermercados Tottus S.A.' });
+  });
+
+  it('lecturas imperfectas del símbolo y formato 1.234,50', () => {
+    expect(parseOcrText('TOTAL A PAGAR SI 1.234,50', TODAY).amount).toBe(123450);
+    expect(parseOcrText('Monto\n89.90', TODAY).amount).toBe(8990);
+  });
+
+  it('fecha sin año en el futuro se toma del año anterior', () => {
+    expect(parseOcrText('Pagaste\n20 dic 08:00', TODAY).date).toBe('2025-12-20');
+    expect(parseOcrText('7 de diciembre de 2026', TODAY).date).toBe('2026-12-07');
+  });
+});
+
+it('nombres en mayúsculas se vuelven legibles', () => {
+  expect(parseOcrText('Para: JOSE DE LA CRUZ SAC', TODAY).counterparty).toBe('Jose De La Cruz SAC');
+});
+
+describe('vouchers de tarjeta (POS)', () => {
+  it('voucher Niubiz con importe, débito y fecha de 2 dígitos', () => {
+    const r = parseOcrText(`NIUBIZ
+TOTTUS MIRAFLORES
+AV. JOSE LARCO 1234 MIRAFLORES
+RUC: 20508565934
+TERMINAL: 12345678 COMERCIO: 098765432
+VISA DEBITO
+************1234
+VENTA
+FECHA: 07/12/26 HORA: 14:32:10
+REF: 000123 LOTE: 0045
+AUTORIZACION: 654321
+IMPORTE S/ 45.90
+NO REQUIERE FIRMA`, TODAY);
+    expect(r).toMatchObject({
+      amount: 4590, date: '2026-12-07', time: '14:32', counterparty: 'Tottus Miraflores',
+      method: 'debito', type: 'gasto', kind: 'voucher',
+    });
+    expect(r.warning).toBeUndefined();
+  });
+
+  it('voucher Izipay con propina: toma el TOTAL, no el monto sin propina', () => {
+    const r = parseOcrText(`izipay
+RESTAURANTE EL PUNTO AZUL
+SAN ISIDRO - LIMA
+MASTERCARD
+XXXX XXXX XXXX 9876
+COMPRA
+07-DIC-2026 21:05
+MONTO: S/ 120.00
+PROPINA: S/ 12.00
+TOTAL: S/ 132.00`, TODAY);
+    expect(r).toMatchObject({ amount: 13200, date: '2026-12-07', time: '21:05', counterparty: 'Restaurante El Punto Azul', method: 'debito', kind: 'voucher' });
+  });
+
+  it('montos en PEN y anulaciones avisan', () => {
+    const r = parseOcrText(`VISANET\nFARMACIA UNIVERSAL\nANULACION\nFECHA 05/12/2026 10:10\nTOTAL PEN 25.50`, TODAY);
+    expect(r).toMatchObject({ amount: 2550, counterparty: 'Farmacia Universal', kind: 'voucher' });
+    expect(r.warning).toMatch(/anulaci/i);
+  });
+
+  it('devolución con tarjeta es ingreso', () => {
+    const r = parseOcrText(`NIUBIZ\nSAGA FALABELLA\nDEVOLUCION\n06/12/2026 16:00\nIMPORTE S/ 89.90`, TODAY);
+    expect(r).toMatchObject({ amount: 8990, type: 'ingreso', counterparty: 'Saga Falabella' });
+  });
+});
+
+it('una constancia de transferencia con "Referencia:" no se confunde con voucher', () => {
+  const r = parseOcrText('Constancia de transferencia\nMonto transferido\nS/ 300.00\nReferencia: 998877\nDestino\nAna Torres', TODAY);
+  expect(r).toMatchObject({ kind: 'transferencia', method: 'transferencia', amount: 30000 });
+});

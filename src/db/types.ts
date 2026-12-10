@@ -132,4 +132,9 @@ export interface Settings {
   pinHash?: string;
   pinSalt?: string;
   seededHolidayYears: number[];
+  /**
+   * Correcciones aprendidas del OCR: nombre leído (normalizado) => nombre que el usuario guardó.
+   * Ej. "hipermercados tottus sa" => "Tottus".
+   */
+  merchantAliases?: Record<string, string>;
 }

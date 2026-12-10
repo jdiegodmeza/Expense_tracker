@@ -5,6 +5,7 @@ import { AdjustBalance } from '../../components/AdjustBalance';
 import { PeriodSwitcher } from '../../components/PeriodSwitcher';
 import { Empty, Money, PageHeader } from '../../components/ui';
 import type { Account } from '../../db/types';
+import { needsBackupReminder } from '../../backup/backup';
 import { computeTotals } from '../../domain/balances';
 import { formatMoney } from '../../domain/money';
 import { lastPeriods } from '../../domain/periods';
@@ -42,6 +43,12 @@ export function Dashboard() {
   return (
     <div className="page">
       <PageHeader title="Inicio" />
+
+      {settings && needsBackupReminder(settings.lastBackupAt, (txs?.length ?? 0) > 0) && (
+        <Link to="/ajustes/respaldo" className="notice backup-reminder">
+          💾 {settings.lastBackupAt ? 'Pasaron más de 7 días desde tu último respaldo.' : 'Aún no tienes un respaldo de tus datos.'} <strong>Respaldar ahora →</strong>
+        </Link>
+      )}
 
       {/* Saldos por cuenta */}
       <section className="card">

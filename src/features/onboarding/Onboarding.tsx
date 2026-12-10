@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AccountForm, emptyAccount, type AccountDraft } from '../../components/AccountForm';
+import { RestoreButton } from '../../components/RestoreButton';
 import { Field, Money } from '../../components/ui';
 import { db, newId } from '../../db/db';
 import { loadSampleData } from '../../db/sample';
@@ -49,6 +50,8 @@ export function Onboarding() {
           <button className="btn ghost block" onClick={async () => {
             if (confirm('Se cargarán cuentas y movimientos de ejemplo para probar la app. Luego puedes borrarlos en Ajustes. ¿Continuar?')) await loadSampleData();
           }}>Probar con datos de ejemplo</button>
+          <RestoreButton label="📂 Restaurar un respaldo" className="btn ghost block" onDone={(ok, text) => { if (ok) window.location.hash = '#/'; else alert(text); }} />
+          <p className="muted small">¿Cambiaste de celular? Restaura el archivo de respaldo que guardaste.</p>
         </section>
       )}
 

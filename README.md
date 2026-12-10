@@ -7,9 +7,9 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Configuración inicial, cuentas, registro manual, categorías, historial y resumen | ✅ |
-| 2 | Registro desde captura o foto (OCR con Tesseract.js) | ⏳ |
+| 2 | Registro desde captura o foto (OCR con Tesseract.js) | ✅ |
 | 3 | Ahorro, metas y lista de deseos | ⏳ |
-| 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | ⏳ |
+| 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | 🟡 Respaldo ✅ · recurrentes y PIN pendientes |
 | 5 | PWA instalable y despliegue | ⏳ |
 
 ## Requisitos
@@ -20,16 +20,20 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 
 ```bash
 npm install
-npm run dev        # servidor de desarrollo en http://localhost:5173
-npm test           # pruebas de la lógica (periodos, feriados, saldos)
+npm run dev        # servidor de desarrollo en https://localhost:5173 (y en la red local)
+npm test           # pruebas de la lógica (periodos, feriados, saldos, lectura de capturas)
 npm run build      # versión de producción en dist/
 ```
 
 ### Probar en tu celular (antes de desplegar)
 
+👉 **Guía completa paso a paso, con lista de cosas por revisar: [docs/COMO-PROBAR.md](docs/COMO-PROBAR.md)** (incluye cómo hacerlo solo con el celular usando GitHub Codespaces).
+
+Resumen:
+
 1. La computadora y el celular deben estar en la **misma red Wi-Fi**.
-2. Ejecuta `npm run dev -- --host`.
-3. Vite mostrará una línea `Network: http://192.168.x.x:5173/`. Abre esa dirección en Chrome del celular.
+2. Ejecuta `npm run dev`.
+3. Vite mostrará una línea `Network: https://192.168.x.x:5173/`. Abre esa dirección en Chrome del celular y acepta el aviso del certificado de prueba (**Configuración avanzada › Acceder a … (sitio no seguro)**).
 
 > Los datos que crees en esa dirección quedan en el navegador del celular asociados a esa dirección. Cuando despliegues la app tendrás que configurarla de nuevo (o usar el respaldo, en la Fase 4).
 
@@ -42,11 +46,36 @@ npm run build      # versión de producción en dist/
 - **Saldo de una cuenta** = saldo inicial + ingresos − gastos ± transferencias ± ajustes. Los movimientos con fecha anterior a la del saldo inicial no afectan el saldo.
 - **Transferencias** (incluidas las de ahorro) y **ajustes de saldo** no cuentan como gasto ni ingreso.
 
+## Registro desde captura o foto (OCR)
+
+En **Registrar › 📷 Desde foto** subes una captura de Yape o de una transferencia, o tomas una foto (botón **📸 Tomar foto**, abre la cámara directo) a un **voucher de tarjeta (POS)** o una boleta. La app:
+
+1. Preprocesa la imagen en el celular: agranda, pasa a grises, recorta el papel si la foto tiene mesa alrededor, ajusta el contraste e invierte si el fondo es oscuro.
+2. Lee el texto con Tesseract.js (español + inglés). Si falta el monto o la lectura salió con poca confianza, hace un segundo intento en blanco y negro y se queda con el mejor.
+3. Detecta monto, fecha, hora, comercio o persona, método (Yape / transferencia / débito) y si es ingreso ("Te yapearon", devoluciones). En vouchers POS (Niubiz, Izipay, VisaNet…) toma el IMPORTE o el TOTAL con propina, el nombre del comercio, y avisa si el voucher es de anulación o de tarjeta de crédito.
+4. Abre el formulario prellenado para que revises antes de guardar. Si ya registraste antes a ese comercio, sugiere su categoría.
+5. Si corriges el nombre del comercio (ej. "HIPERMERCADOS TOTTUS S.A." → "Tottus"), lo recuerda para las próximas fotos.
+
+Si la foto salió de lado, los botones **↺ / ↻** la giran y la vuelven a leer. **📋 Copiar texto** copia lo leído, útil para reportar un comprobante que no se lee bien.
+
+La imagen **no se guarda**: solo vive en memoria mientras estás en esa pantalla (para poder girarla) y se descarta al salir. Los archivos del OCR (motor y modelos `spa` y `eng`, ~5 MB descargados una vez) se copian a `public/ocr/` desde `node_modules` al correr `npm run dev` o `npm run build` (script `scripts/copy-ocr-assets.mjs`), así no dependen de ningún servicio externo.
+
+## Respaldo
+
+Tus datos viven solo en el navegador donde usas la app. **Ajustes › Respaldo y exportación**:
+
+- **Guardar en Drive o compartir / Descargar archivo:** crea un respaldo completo en JSON (cuentas, movimientos, categorías, feriados, metas, deseos, recurrentes y ajustes).
+- **Restaurar respaldo:** reemplaza todos los datos del dispositivo por los del archivo. En un celular nuevo, usa **"Restaurar un respaldo"** en la pantalla de bienvenida.
+- **Exportar movimientos (CSV):** para Excel, con separador `;`, UTF-8 con BOM y montos con punto decimal.
+- Si pasan más de 7 días sin respaldo, Inicio muestra un recordatorio.
+
 ## Estructura
 
 ```
 src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
+├─ backup/      respaldo JSON, restauración y CSV
+├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
 ├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados
 ├─ components/  componentes reutilizables (formularios, hojas, navegación)
 ├─ features/    pantallas: onboarding, dashboard, register, history, settings

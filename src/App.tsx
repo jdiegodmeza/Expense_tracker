@@ -8,6 +8,7 @@ import { periodOf } from './domain/periods';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { History } from './features/history/History';
 import { Onboarding } from './features/onboarding/Onboarding';
+import { PhotoImport } from './features/register/PhotoImport';
 import { TxForm } from './features/register/TxForm';
 import { SettingsRoutes } from './features/settings/Settings';
 import { PeriodContext, useHolidaySet, useSettings } from './hooks';
@@ -43,7 +44,7 @@ function Shell() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/registrar" element={<TxForm key="new" />} />
-            <Route path="/registrar/foto" element={<Pending title="Registrar desde foto" phase={2} />} />
+            <Route path="/registrar/foto" element={<PhotoImport />} />
             <Route path="/editar/:id" element={<TxForm key="edit" />} />
             <Route path="/historial" element={<History />} />
             <Route path="/ahorro" element={<Pending title="Ahorro" phase={3} />} />
