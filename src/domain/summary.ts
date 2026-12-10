@@ -65,9 +65,9 @@ export function expenseByCategory(
   }
   return [...sums.entries()]
     .map(([categoryId, amount]) => {
-      if (categoryId === CARD_PAYMENT_SLICE) return { categoryId, amount, name: 'Pago de tarjeta', icon: '💳' };
+      if (categoryId === CARD_PAYMENT_SLICE) return { categoryId, amount, name: 'Pago de tarjeta', icon: 'tarjeta' };
       const c = categories.get(categoryId);
-      return { categoryId, amount, name: c?.name ?? 'Sin categoría', icon: c?.icon ?? '❔' };
+      return { categoryId, amount, name: c?.name ?? 'Sin categoría', icon: c?.icon ?? 'otro' };
     })
     .sort((a, b) => b.amount - a.amount);
 }

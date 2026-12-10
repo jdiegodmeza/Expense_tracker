@@ -1,3 +1,5 @@
+import { Download, Share2, Sheet } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { useState } from 'react';
 import { RestoreButton } from '../../components/RestoreButton';
 import { PageHeader } from '../../components/ui';
@@ -26,7 +28,7 @@ export function BackupSettings() {
       const saved = await saveFile(JSON.stringify(backup), backupFilename(), 'application/json', share);
       if (saved) {
         await db.settings.update('app', { lastBackupAt: Date.now() });
-        setMsg({ ok: true, text: share ? '✅ Respaldo listo para compartir.' : isNative ? `✅ Respaldo guardado en Documentos/MisFinanzas/${backupFilename()}.` : '✅ Respaldo descargado (carpeta Descargas).' });
+        setMsg({ ok: true, text: share ? 'Respaldo listo para compartir.' : isNative ? `Respaldo guardado en Documentos/MisFinanzas/${backupFilename()}.` : 'Respaldo descargado (carpeta Descargas).' });
       }
     } catch (e) {
       setMsg({ ok: false, text: `No se pudo crear el respaldo: ${(e as Error).message}` });
@@ -38,7 +40,7 @@ export function BackupSettings() {
   const exportCsv = async () => {
     setMsg(null);
     await saveFile(buildCsv(txs, accounts, categories), csvFilename(), 'text/csv;charset=utf-8', false);
-    setMsg({ ok: true, text: `✅ ${txs.length} movimientos exportados a CSV${isNative ? ` (Documentos/MisFinanzas/${csvFilename()})` : ''}.` });
+    setMsg({ ok: true, text: `${txs.length} movimientos exportados a CSV${isNative ? ` (Documentos/MisFinanzas/${csvFilename()})` : ''}.` });
   };
 
   const last = settings.lastBackupAt;
@@ -60,9 +62,9 @@ export function BackupSettings() {
         <h3>Respaldo completo (JSON)</h3>
         <p className="muted small">Incluye cuentas, movimientos, categorías, feriados, metas, deseos, recurrentes y ajustes.</p>
         {canShare && (
-          <button className="btn primary" disabled={busy} onClick={() => exportJson(true)}>📤 Guardar en Drive o compartir</button>
+          <button className="btn primary" disabled={busy} onClick={() => exportJson(true)}><Ico as={Share2} /> Guardar en Drive o compartir</button>
         )}
-        <button className={`btn ${canShare ? 'ghost' : 'primary'}`} disabled={busy} onClick={() => exportJson(false)}>⬇️ Descargar archivo</button>
+        <button className={`btn ${canShare ? 'ghost' : 'primary'}`} disabled={busy} onClick={() => exportJson(false)}><Ico as={Download} /> Descargar archivo</button>
       </section>
 
       <section className="card form">
@@ -74,7 +76,7 @@ export function BackupSettings() {
       <section className="card form">
         <h3>Exportar movimientos (CSV)</h3>
         <p className="muted small">Para abrir en Excel: separador ";" y UTF-8. Es solo una exportación; para restaurar usa el respaldo JSON.</p>
-        <button className="btn ghost" disabled={busy || txs.length === 0} onClick={exportCsv}>📊 Exportar {txs.length} movimientos</button>
+        <button className="btn ghost" disabled={busy || txs.length === 0} onClick={exportCsv}><Ico as={Sheet} /> Exportar {txs.length} movimientos</button>
       </section>
 
       {msg && <p className={msg.ok ? 'notice' : 'error'}>{msg.text}</p>}

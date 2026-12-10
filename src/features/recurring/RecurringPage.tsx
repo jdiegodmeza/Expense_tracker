@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Empty, Field, Money, MoneyInput, PageHeader, Segmented, Sheet } from '../../components/ui';
@@ -50,11 +52,11 @@ export function RecurringPage() {
         return (
           <section key={r.id} className={`card recurring ${info.overdue ? 'overdue' : info.soon ? 'soon' : ''}`}>
             <div className="goal-head">
-              <strong>{categoryMap.get(r.categoryId)?.icon} {r.name}</strong>
+              <strong>{r.name}</strong>
               <Money cents={r.amount} />
             </div>
             <div className="goal-head small">
-              <span className={info.soon ? 'due-badge' : 'muted'}>{info.overdue ? '⚠️ ' : info.soon ? '⏰ ' : ''}{info.label}</span>
+              <span className={info.soon ? 'due-badge' : 'muted'}>{info.label}</span>
               <span className="muted">{formatDate(info.due)}</span>
             </div>
             <p className="muted small">
@@ -63,7 +65,7 @@ export function RecurringPage() {
               {cat ? ` · ${cat.name}` : ''}
             </p>
             <div className="chips">
-              <button className="btn primary small" onClick={() => setPaying({ r, info })}>✔ Marcar como pagado</button>
+              <button className="btn primary small" onClick={() => setPaying({ r, info })}><Ico as={Check} size={16} /> Marcar como pagado</button>
               <button className="link" onClick={() => skip(r, info)}>Saltar</button>
               <button className="link" onClick={() => setEditing(r)}>Editar</button>
             </div>
@@ -88,7 +90,7 @@ export function RecurringPage() {
       </p>
 
       {editing && <RecurringForm recurring={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
-      {paying && <PaySheet r={paying.r} due={paying.info.due} onClose={() => setPaying(null)} onPaid={() => flash('✅ Pago registrado.')} />}
+      {paying && <PaySheet r={paying.r} due={paying.info.due} onClose={() => setPaying(null)} onPaid={() => flash('Pago registrado.')} />}
       {toast && <div className="toast">{toast}</div>}
     </div>
   );
@@ -237,7 +239,7 @@ export function RecurringForm({ recurring, onClose }: { recurring?: Recurring; o
           <Field label="Categoría">
             <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setSubcategoryId(''); }}>
               <option value="" disabled>Elegir…</option>
-              {mains.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+              {mains.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>
           <Field label="Subcategoría">

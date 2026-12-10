@@ -23,7 +23,7 @@ export function AppSettings() {
     setOcr({ state: 'busy', text: 'Descargando…' });
     try {
       await prepareOcr((p, s) => setOcr({ state: 'busy', text: `${s} ${Math.round(p * 100)}%` }));
-      setOcr({ state: 'ok', text: '✅ Lectura de fotos lista. Ya funciona sin conexión.' });
+      setOcr({ state: 'ok', text: 'Lectura de fotos lista. Ya funciona sin conexión.' });
     } catch (e) {
       setOcr({ state: 'error', text: `No se pudo descargar: ${(e as Error).message}. Revisa tu conexión.` });
     }
@@ -35,9 +35,9 @@ export function AppSettings() {
       <PageHeader title="App" />
 
       <section className="card form">
-        <h3>📲 Instalar en el celular</h3>
+        <h3>Instalar en el celular</h3>
         {standalone ? (
-          <p>✅ Estás usando la app instalada.</p>
+          <p>Estás usando la app instalada.</p>
         ) : installable ? (
           <>
             <p className="muted small">Agrega la app a tu pantalla de inicio: se abre a pantalla completa y funciona sin conexión.</p>
@@ -52,7 +52,7 @@ export function AppSettings() {
       </section>
 
       <section className="card form">
-        <h3>📷 Lectura de fotos sin conexión</h3>
+        <h3>Lectura de fotos sin conexión</h3>
         <p className="muted small">
           El motor de lectura (~5 MB) se descarga la primera vez que lees una foto. Si prefieres dejarlo listo ahora
           (por ejemplo con Wi-Fi), toca el botón.
@@ -64,10 +64,10 @@ export function AppSettings() {
       </section>
 
       <section className="card form">
-        <h3>💾 Almacenamiento</h3>
+        <h3>Almacenamiento</h3>
         <p className="muted small">
           Tus datos se guardan solo en este navegador. {persisted
-            ? '✅ El navegador los protege: no los borrará aunque falte espacio.'
+            ? 'El navegador los protege: no los borrará aunque falte espacio.'
             : 'Pide al navegador que no los borre cuando falte espacio (Chrome lo concede a las apps instaladas).'}
         </p>
         {persisted === false && (
@@ -90,14 +90,14 @@ function NativeAppInfo() {
       <BackLink />
       <PageHeader title="App" />
       <section className="card">
-        <p>✅ Estás usando la app de Android (APK).</p>
+        <p>Estás usando la app de Android (APK).</p>
         <p className="muted small">
           Todo viene incluido: la app y la lectura de fotos funcionan sin conexión desde el primer día.
           Tus datos se guardan solo dentro de esta app.
         </p>
       </section>
       <section className="card">
-        <h3>🔄 Actualizar</h3>
+        <h3>Actualizar</h3>
         <p className="muted small">
           Las versiones nuevas no se instalan solas. Descarga el APK más reciente desde la página
           <b> Releases</b> del repositorio en GitHub e instálalo encima de este: tus datos se conservan.

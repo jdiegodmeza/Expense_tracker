@@ -1,3 +1,5 @@
+import { Check, CircleCheck } from 'lucide-react';
+import { Ico } from '../../components/Icon';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Empty, Money, PageHeader, Segmented, Sheet } from '../../components/ui';
@@ -43,7 +45,7 @@ export function Savings() {
           <p className="muted small">No tienes cuentas marcadas como "cuenta de ahorro". Márcala en Ajustes › Cuentas para ver tu ahorro aquí.</p>
         )}
         {free < 0 && (
-          <p className="notice warn">⚠️ Asignaste {formatMoney(-free)} más de lo que tienes ahorrado. Reduce lo asignado en alguna meta.</p>
+          <p className="notice warn">Asignaste {formatMoney(-free)} más de lo que tienes ahorrado. Reduce lo asignado en alguna meta.</p>
         )}
       </section>
 
@@ -126,7 +128,7 @@ function GoalCard({ goal, wish, onAllocate, onEdit, onClose, onDelete }: {
   return (
     <div className="card goal">
       <div className="goal-head">
-        <strong>{p.reached ? '🎉 ' : ''}{goal.name}</strong>
+        <strong>{p.reached ? '' : ''}{goal.name}</strong>
         <span><Money cents={goal.allocated} /> <small className="muted">de {formatMoney(goal.target)}</small></span>
       </div>
       <div className="progress" role="progressbar" aria-valuenow={Math.round(p.pct)} aria-valuemin={0} aria-valuemax={100}>
@@ -144,7 +146,7 @@ function GoalCard({ goal, wish, onAllocate, onEdit, onClose, onDelete }: {
         <p className="small">Necesitas asignar <strong><Money cents={p.perMonth} /></strong> por mes ({p.monthsLeft} {p.monthsLeft === 1 ? 'mes' : 'meses'}).</p>
       )}
       {p.overdue && p.perMonth !== undefined && <p className="small neg">Cambia la fecha o asigna lo que falta.</p>}
-      {wish && <p className="muted small">🛍️ Para el deseo: {wish.item}</p>}
+      {wish && <p className="muted small">Para el deseo: {wish.item}</p>}
       <div className="row-actions">
         <button className="btn small primary" onClick={onAllocate}>Asignar</button>
         <button className="link small" onClick={onEdit}>Editar</button>
@@ -197,12 +199,12 @@ function WishesTab({ goals, wishes, saved }: { goals: Goal[]; wishes: Wish[]; sa
             {w.note && <p className="muted small">{w.note}</p>}
             {goal && p && (
               <>
-                <p className="small">🎯 Meta "{goal.name}": <Money cents={goal.allocated} /> de {formatMoney(goal.target)}{goal.closed ? ' (cerrada)' : ''}</p>
+                <p className="small">Meta "{goal.name}": <Money cents={goal.allocated} /> de {formatMoney(goal.target)}{goal.closed ? ' (cerrada)' : ''}</p>
                 <div className="progress"><div style={{ width: `${p.pct}%` }} className={p.reached ? 'done' : ''} /></div>
               </>
             )}
             <div className="row-actions">
-              <button className="btn small primary" onClick={() => markBought(w)}>✔ Comprado</button>
+              <button className="btn small primary" onClick={() => markBought(w)}><Ico as={Check} size={16} /> Comprado</button>
               {!goal && <button className="link small" onClick={() => setGoalFrom(w)}>Crear meta</button>}
               {!goal && openGoals.length > 0 && <button className="link small" onClick={() => setLinking(w)}>Vincular a meta</button>}
               {goal && <button className="link small" onClick={() => db.wishes.update(w.id, { goalId: undefined })}>Desvincular meta</button>}
@@ -220,7 +222,7 @@ function WishesTab({ goals, wishes, saved }: { goals: Goal[]; wishes: Wish[]; sa
           </button>
           {showBought && bought.map((w) => (
             <div key={w.id} className="card archived">
-              <div className="goal-head"><strong>✔ {w.item}</strong><Money cents={w.estPrice} /></div>
+              <div className="goal-head"><strong className="inline-ico"><Ico as={CircleCheck} size={16} /> {w.item}</strong><Money cents={w.estPrice} /></div>
               <div className="row-actions">
                 {w.txId && <button className="link small" onClick={() => navigate(`/editar/${w.txId}`)}>Ver gasto</button>}
                 <button className="link small" onClick={() => db.wishes.update(w.id, { status: 'pendiente', txId: undefined })}>Volver a pendiente</button>
@@ -246,7 +248,7 @@ function WishesTab({ goals, wishes, saved }: { goals: Goal[]; wishes: Wish[]; sa
                 await db.wishes.update(linking.id, { goalId: g.id });
                 setLinking(null);
               }}>
-                <span className="grow">🎯 {g.name}</span>
+                <span className="grow">{g.name}</span>
                 <small className="muted"><Money cents={g.allocated} /> de {formatMoney(g.target)}</small>
               </li>
             ))}

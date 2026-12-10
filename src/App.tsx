@@ -1,3 +1,4 @@
+import { Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
@@ -25,7 +26,7 @@ export default function App() {
     initDatabase().then(() => setReady(true)).catch((e) => setError(String(e)));
   }, []);
   if (error) return <div className="page"><p className="error">No se pudo abrir la base de datos: {error}</p></div>;
-  if (!ready) return <div className="splash">💸</div>;
+  if (!ready) return <div className="splash"><Wallet size={56} strokeWidth={1.6} aria-hidden="true" /></div>;
   return <Shell />;
 }
 
@@ -40,7 +41,7 @@ function Shell() {
     if (settings && hol) setPeriodKey(periodOf(todayISO(), settings.periodMode, hol).key);
   }, [settings?.periodMode, hol]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!settings || !hol || !periodKey) return <div className="splash">💸</div>;
+  if (!settings || !hol || !periodKey) return <div className="splash"><Wallet size={56} strokeWidth={1.6} aria-hidden="true" /></div>;
   if (!settings.onboardingDone) return <Onboarding />;
   if (locked.value) return <LockScreen settings={settings} onUnlock={locked.unlock} />;
 

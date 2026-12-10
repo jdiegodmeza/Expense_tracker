@@ -41,7 +41,7 @@ export function PinSettings() {
     const salt = newSalt();
     await db.settings.update('app', { pinHash: hashPin(pin1, salt), pinSalt: salt });
     clearFailures();
-    setMsg(mode === 'set' ? '🔒 PIN activado. Se pedirá al abrir la app.' : 'PIN cambiado.');
+    setMsg(mode === 'set' ? 'PIN activado. Se pedirá al abrir la app.' : 'PIN cambiado.');
     reset();
   };
 
@@ -51,7 +51,7 @@ export function PinSettings() {
       <PageHeader title="PIN de bloqueo" />
 
       <section className="card">
-        <p><strong>Estado:</strong> {hasPin ? '🔒 Activado' : 'Desactivado'}</p>
+        <p><strong>Estado:</strong> {hasPin ? 'Activado' : 'Desactivado'}</p>
         <p className="muted small">
           Con el PIN activado, la app lo pide al abrirse y al volver después de más de 1 minuto en segundo plano.
         </p>
@@ -91,7 +91,7 @@ export function PinSettings() {
       )}
 
       <section className="card notice warn small">
-        <strong>⚠️ Es una protección básica.</strong> Evita que alguien que toma tu celular vea tus finanzas de un vistazo,
+        <strong>Es una protección básica.</strong> Evita que alguien que toma tu celular vea tus finanzas de un vistazo,
         pero no cifra tus datos: el PIN se guarda solo como hash, y un PIN de 4 dígitos se puede adivinar con tiempo y
         conocimientos técnicos. Tus respaldos (JSON) tampoco están protegidos: guárdalos en un lugar seguro.
         <br /><br />

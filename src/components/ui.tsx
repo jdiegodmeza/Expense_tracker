@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { centsToInput, formatMoney, parseMoney } from '../domain/money';
 
@@ -49,7 +50,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Cerrar">✕</button>
+          <button className="icon-btn" onClick={onClose} aria-label="Cerrar"><X size={20} aria-hidden="true" /></button>
         </div>
         {children}
       </div>

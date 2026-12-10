@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AdjustBalance } from '../../components/AdjustBalance';
 import { PeriodSwitcher } from '../../components/PeriodSwitcher';
-import { Empty, Money, PageHeader } from '../../components/ui';
+import { Empty, Money, PageHeader, Segmented } from '../../components/ui';
+import { Ico } from '../../components/Icon';
+import { AlarmClock, CalendarDays, ChevronDown, ChevronUp, CreditCard, PiggyBank } from 'lucide-react';
 import type { Account } from '../../db/types';
 import { NotificationBell } from '../../components/Notifications';
 import { computeTotals } from '../../domain/balances';
@@ -31,6 +33,9 @@ export function Dashboard() {
   const hol = useHolidaySet();
   const { period } = usePeriod();
   const [adjusting, setAdjusting] = useState<Account | null>(null);
+  const [showAccounts, setShowAccounts] = useState(false);
+  const [showAllCats, setShowAllCats] = useState(false);
+  const [chart, setChart] = useState<'cat' | 'hist'>('cat');
   const goals = useGoals();
   const recurring = useRecurring();
   const next = useMemo(() => upcoming(recurring ?? [], todayISO()), [recurring]);
@@ -52,30 +57,92 @@ export function Dashboard() {
 
   if (!accounts || !totals || !summary || !period) return null;
 
+  const plain = accounts.filter((a) => a.kind !== 'credito' && !a.archived);
+  const openGoals = (goals ?? []).filter((g) => !g.closed);
+  // Próximos pagos: tarjetas y recurrentes juntos, ordenados por días restantes; se muestran 3.
+  const payments = [
+    ...cards.filter(({ status }) => status.next.amount > 0).map(({ card, status }) => ({
+      key: card.id, to: `/tarjeta/${card.id}`, name: card.name, amount: status.next.amount, days: status.next.daysLeft,
+      label: dueLabel(status), soon: status.next.overdue || status.next.daysLeft <= 3, card: true,
+    })),
+    ...next.map(({ r, info }) => ({
+      key: r.id, to: '/pagos', name: r.name, amount: r.amount, days: info.daysLeft,
+      label: info.label.toLowerCase(), soon: info.soon, card: false,
+    })),
+  ].sort((a, b) => a.days - b.days);
+  const topCats = showAllCats ? byCat : byCat.slice(0, 4);
+
   return (
     <div className="page">
       <PageHeader title="Inicio" right={<NotificationBell />} />
 
-      {/* Saldos por cuenta */}
-      <section className="card">
-        <div className={`totals ${cards.length ? 'three' : ''}`}>
-          <div><small>Disponible</small><Money cents={totals.available} className="big" /></div>
-          <div><small>Ahorrado</small><Money cents={totals.saved} className="big savings" /></div>
-          {cards.length > 0 && <div><small>Deuda tarjetas</small><Money cents={totals.creditDebt} className="big neg" /></div>}
+      {/* Saldos: disponible destacado, el resto en una línea; las cuentas se despliegan */}
+      <section className="card balance-hero">
+        <small className="muted">Disponible</small>
+        <Money cents={totals.available} className="hero-amount" />
+        <div className="hero-row">
+          <span><Ico as={PiggyBank} size={16} /> Ahorrado <Money cents={totals.saved} className="savings" /></span>
+          {cards.length > 0 && <span><Ico as={CreditCard} size={16} /> Deuda <Money cents={totals.creditDebt} className="neg" /></span>}
         </div>
-        <ul className="list">
-          {accounts.filter((a) => a.kind !== 'credito').map((a) => (
-            <li key={a.id}>
-              <div className="grow">
-                <strong>{a.name}</strong>{a.isSavings && <span className="tag">Ahorro</span>}
-                <button className="link small block" style={{ padding: 0 }} onClick={() => setAdjusting(a)}>Ajustar saldo</button>
-              </div>
-              <Money cents={totals.byAccount.get(a.id) ?? 0} colored={(totals.byAccount.get(a.id) ?? 0) < 0} />
-            </li>
-          ))}
-        </ul>
+        <button className="disclosure" onClick={() => setShowAccounts((v) => !v)} aria-expanded={showAccounts}>
+          <span>Cuentas ({plain.length})</span>
+          <Ico as={showAccounts ? ChevronUp : ChevronDown} />
+        </button>
+        {showAccounts && (
+          <ul className="list">
+            {plain.map((a) => (
+              <li key={a.id}>
+                <div className="grow">
+                  <strong>{a.name}</strong>{a.isSavings && <span className="tag">Ahorro</span>}
+                  <button className="link small block" style={{ padding: 0 }} onClick={() => setAdjusting(a)}>Ajustar saldo</button>
+                </div>
+                <Money cents={totals.byAccount.get(a.id) ?? 0} colored={(totals.byAccount.get(a.id) ?? 0) < 0} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
+      {/* Resumen del periodo, con el selector dentro de la misma tarjeta */}
+      <section className="card">
+        <PeriodSwitcher />
+        <div className="summary-grid three">
+          <div><small>Ingresos</small><Money cents={summary.income} className="pos" /></div>
+          <div><small>Gastos</small><Money cents={summary.expense} className="neg" /></div>
+          <div><small>Pasé a ahorro</small><Money cents={summary.toSavings} className="savings" /></div>
+        </div>
+        <div className="summary-line">
+          <span><strong>Disponible para ahorrar</strong><small className="block muted">Ingresos − Gastos</small></span>
+          <Money cents={summary.available} colored className="big" />
+        </div>
+        {summary.available > 0 && summary.available > summary.netSavings && (
+          <p className="muted small">Te quedan {formatMoney(summary.available - summary.netSavings)} por pasar a ahorro.</p>
+        )}
+        {summary.fromSavings > 0 && <p className="muted small">Retiraste {formatMoney(summary.fromSavings)} de ahorro.</p>}
+        {summary.cardPayments > 0 && (
+          <p className="muted small">Los gastos incluyen {formatMoney(summary.cardPayments)} de pagos de tarjeta.</p>
+        )}
+      </section>
+
+      {/* Próximos pagos (tarjetas + recurrentes), solo los 3 más cercanos */}
+      {payments.length > 0 && (
+        <section className="card">
+          <div className="goal-head"><h3>Próximos pagos</h3><Link to="/pagos" className="small">Ver todos</Link></div>
+          <ul className="list">
+            {payments.slice(0, 3).map((x) => (
+              <li key={x.key}>
+                <Link to={x.to} className="pay-row">
+                  <Ico as={x.card ? CreditCard : x.soon ? AlarmClock : CalendarDays} className={`ico ${x.soon ? 'warn-ico' : 'muted'}`} />
+                  <span className="grow">{x.name}<small className={`block ${x.soon ? 'due-badge' : 'muted'}`}>{x.label}</small></span>
+                  <Money cents={x.amount} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Tarjetas de crédito: uso de la línea */}
       {cards.length > 0 && (
         <section className="card">
           <h3>Tarjetas de crédito</h3>
@@ -83,43 +150,19 @@ export function Dashboard() {
         </section>
       )}
 
-      <PeriodSwitcher />
-
-      {/* Resumen del periodo */}
+      {/* Gráficos en una sola tarjeta con pestañas */}
       <section className="card">
-        <div className="summary-grid">
-          <div><small>Ingresos</small><Money cents={summary.income} className="pos" /></div>
-          <div><small>Gastos</small><Money cents={summary.expense} className="neg" /></div>
-        </div>
-        <div className="summary-line">
-          <span><strong>Disponible para ahorrar</strong><small className="block muted">Ingresos − Gastos</small></span>
-          <Money cents={summary.available} colored className="big" />
-        </div>
-        <div className="summary-line">
-          <span>Ya pasaste a ahorro</span>
-          <Money cents={summary.toSavings} className="savings" />
-        </div>
-        {summary.cardPayments > 0 && (
-          <p className="muted small">Los gastos incluyen {formatMoney(summary.cardPayments)} de pagos de tarjeta de crédito.</p>
-        )}
-        {summary.fromSavings > 0 && (
-          <div className="summary-line"><span>Retiraste de ahorro</span><Money cents={summary.fromSavings} /></div>
-        )}
-        {summary.available > 0 && summary.available > summary.netSavings && (
-          <p className="muted small">Te quedan {formatMoney(summary.available - summary.netSavings)} por pasar a ahorro en este periodo.</p>
-        )}
-      </section>
-
-      {/* Gasto por categoría */}
-      <section className="card">
-        <h3>Gasto por categoría</h3>
-        {byCat.length === 0 ? <Empty>Sin gastos en este periodo.</Empty> : (
-          <>
-            <div style={{ width: '100%', height: 220 }}>
+        <Segmented<'cat' | 'hist'> value={chart} onChange={setChart} options={[
+          { value: 'cat', label: 'Por categoría' },
+          { value: 'hist', label: 'Últimos 6 periodos' },
+        ]} />
+        {chart === 'cat' ? (byCat.length === 0 ? <Empty>Sin gastos en este periodo.</Empty> : (
+          <div className="cat-chart">
+            <div className="donut">
               <ResponsiveContainer>
                 <PieChart>
                   <Pie data={byCat.map((c) => ({ name: c.name, value: c.amount / 100 }))} dataKey="value" nameKey="name"
-                    innerRadius="55%" outerRadius="90%" paddingAngle={1} isAnimationActive={false}>
+                    innerRadius="58%" outerRadius="95%" paddingAngle={1} isAnimationActive={false} stroke="none">
                     {byCat.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Pie>
                   <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
@@ -127,70 +170,52 @@ export function Dashboard() {
               </ResponsiveContainer>
             </div>
             <ul className="legend">
-              {byCat.map((c, i) => (
+              {topCats.map((c, i) => (
                 <li key={c.categoryId}>
                   <span className="dot" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />
-                  <span className="grow">{c.icon} {c.name}</span>
+                  <span className="grow">{c.name}</span>
                   <small className="muted">{Math.round((c.amount / summary.expense) * 100)}%</small>
                   <Money cents={c.amount} />
                 </li>
               ))}
             </ul>
-          </>
+            {byCat.length > 4 && (
+              <button className="link small" onClick={() => setShowAllCats((v) => !v)}>
+                {showAllCats ? 'Ver menos' : `Ver las ${byCat.length} categorías`}
+              </button>
+            )}
+          </div>
+        )) : (
+          <div style={{ width: '100%', height: 200 }}>
+            <ResponsiveContainer>
+              <BarChart data={history} margin={{ left: -10, right: 4, top: 10 }}>
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
+                <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
+                <Legend />
+                <Bar dataKey="Ingresos" fill="#22c55e" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Gastos" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         )}
       </section>
 
-      {/* Evolución últimos 6 periodos */}
-      <section className="card">
-        <h3>Últimos 6 periodos</h3>
-        <div style={{ width: '100%', height: 220 }}>
-          <ResponsiveContainer>
-            <BarChart data={history} margin={{ left: -10, right: 4 }}>
-              <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
-              <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
-              <Legend />
-              <Bar dataKey="Ingresos" fill="#22c55e" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="Gastos" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </section>
-
-      {/* Progreso de metas */}
-      <section className="card">
-        <div className="goal-head"><h3>Metas de ahorro</h3><Link to="/ahorro" className="small">Ver todas →</Link></div>
-        {(goals ?? []).filter((g) => !g.closed).length === 0 ? (
-          <Empty>Aún no tienes metas. <Link to="/ahorro">Crear una</Link></Empty>
-        ) : (goals ?? []).filter((g) => !g.closed).slice(0, 4).map((g) => {
-          const p = goalProgress(g, todayISO());
-          return (
-            <div key={g.id} className="mini-goal">
-              <div className="goal-head small"><span>{p.reached ? '🎉 ' : ''}{g.name}</span><span>{Math.round(p.pct)}% · faltan {formatMoney(p.remaining)}</span></div>
-              <div className="progress"><div style={{ width: `${p.pct}%` }} className={p.reached ? 'done' : ''} /></div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* Próximos pagos */}
-      <section className="card">
-        <div className="goal-head"><h3>Próximos pagos</h3><Link to="/pagos" className="small">Ver todos →</Link></div>
-        {cards.filter(({ status }) => status.next.amount > 0).map(({ card, status }) => (
-          <Link key={card.id} to={`/tarjeta/${card.id}`} className="goal-head small upcoming-row">
-            <span>{status.next.overdue ? '⚠️ ' : status.next.daysLeft <= 3 ? '⏰ ' : ''}🪪 {card.name}</span>
-            <span className={status.next.overdue || status.next.daysLeft <= 3 ? 'due-badge' : 'muted'}>{formatMoney(status.next.amount)} · {dueLabel(status)}</span>
-          </Link>
-        ))}
-        {next.length === 0 ? (
-          <Empty>Sin pagos recurrentes. <Link to="/pagos">Agregar uno</Link></Empty>
-        ) : next.slice(0, 4).map(({ r, info }) => (
-          <div key={r.id} className="goal-head small upcoming-row">
-            <span>{info.soon ? (info.overdue ? '⚠️ ' : '⏰ ') : ''}{r.name}</span>
-            <span className={info.soon ? 'due-badge' : 'muted'}>{formatMoney(r.amount)} · {info.label.toLowerCase()}</span>
-          </div>
-        ))}
-      </section>
+      {/* Metas: solo si hay alguna abierta */}
+      {openGoals.length > 0 && (
+        <section className="card">
+          <div className="goal-head"><h3>Metas de ahorro</h3><Link to="/ahorro" className="small">Ver todas</Link></div>
+          {openGoals.slice(0, 3).map((g) => {
+            const p = goalProgress(g, todayISO());
+            return (
+              <div key={g.id} className="mini-goal">
+                <div className="goal-head small"><span>{g.name}</span><span>{Math.round(p.pct)}% · faltan {formatMoney(p.remaining)}</span></div>
+                <div className="progress"><div style={{ width: `${p.pct}%` }} className={p.reached ? 'done' : ''} /></div>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
       {adjusting && (
         <AdjustBalance account={adjusting} current={totals.byAccount.get(adjusting.id) ?? 0} onClose={() => setAdjusting(null)} />
