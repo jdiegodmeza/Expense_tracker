@@ -10,7 +10,7 @@ App web personal (PWA) para controlar gastos, ingresos y ahorros en soles (PEN),
 | 2 | Registro desde captura o foto (OCR con Tesseract.js) | ✅ |
 | 3 | Ahorro, metas y lista de deseos | ✅ |
 | 4 | Pagos recurrentes, respaldo (JSON/CSV) y PIN | ✅ |
-| 5 | PWA instalable y despliegue | ⏳ |
+| 5 | PWA instalable y despliegue | ✅ |
 
 ## Requisitos
 
@@ -101,6 +101,7 @@ src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
 ├─ backup/      respaldo JSON, restauración y CSV
 ├─ security/    PIN: hash SHA-256 con sal e intentos fallidos
+├─ pwa/         instalación, avisos de versión nueva y almacenamiento persistente
 ├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
 ├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados, metas, pagos recurrentes
 ├─ components/  componentes reutilizables (formularios, hojas, navegación)
@@ -112,6 +113,46 @@ src/
 
 En la primera pantalla toca **"Probar con datos de ejemplo"**, o en **Ajustes › Datos › Cargar datos de ejemplo**. Esto **borra** lo que tengas. Para empezar de cero: **Ajustes › Borrar todos los datos**.
 
-## Despliegue e instalación en Android
+## Uso sin conexión (PWA)
 
-Se completa en la Fase 5 (GitHub Pages con GitHub Actions).
+- Desde la primera visita por HTTPS, la app queda guardada en el celular y abre sin internet.
+- El motor de lectura de fotos se guarda la primera vez que lees una foto. Para dejarlo listo antes: **Ajustes › App › Preparar lectura de fotos**.
+- Cuando publicas una versión nueva, la app muestra **"Hay una versión nueva"** con un botón **Actualizar** (no se recarga sola para no interrumpir un registro).
+- **Ajustes › App** también tiene el botón **Instalar app** y **Proteger mis datos** (pide al navegador que no borre los datos cuando falte espacio).
+
+> El service worker solo funciona con HTTPS (o `localhost`). Con `npm run dev` y el certificado de prueba la app se puede usar, pero no se instala ni funciona sin conexión: para eso usa una de las opciones de abajo.
+
+## Despliegue
+
+Tus datos **nunca** se suben: lo que se publica es solo el código. Cada dirección (GitHub Pages, tu servidor, `localhost`) guarda sus propios datos; para pasar de una a otra usa **Respaldo › Descargar** y luego **Restaurar**.
+
+### Opción A: GitHub Pages (gratis, acceso desde cualquier lugar)
+
+1. En GitHub, abre el repositorio › **Settings › Pages**.
+2. En **Build and deployment › Source** elige **GitHub Actions**.
+3. Listo: cada cambio en `main` se publica solo (workflow `.github/workflows/deploy.yml`, que también corre las pruebas). Puedes ver el avance en la pestaña **Actions**.
+4. La app queda en **https://jdiegodmeza.github.io/Expense_tracker/**.
+
+El repositorio debe ser público para usar Pages gratis. Cualquiera con el enlace puede abrir la app, pero vacía: tus datos solo existen en tu celular.
+
+### Opción B: tu servidor Proxmox con Tailscale (solo tus dispositivos)
+
+En un contenedor LXC (Debian/Ubuntu) con Tailscale funcionando:
+
+```bash
+apt update && apt install -y git nginx rsync curl
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+source ~/.bashrc && nvm install 22
+git clone https://github.com/jdiegodmeza/Expense_tracker.git /opt/finanzas
+bash /opt/finanzas/scripts/deploy-server.sh /var/www/html
+tailscale serve --bg 80
+```
+
+`tailscale serve` muestra una dirección `https://<nombre>.<tu-tailnet>.ts.net` con certificado válido: ábrela en Chrome con Tailscale conectado en el celular. Para actualizar: `bash /opt/finanzas/scripts/deploy-server.sh`.
+
+## Instalar en Android
+
+1. Abre la dirección HTTPS de la app (Pages o Tailscale) en **Chrome**.
+2. Toca **Ajustes › App › Instalar app**, o el menú **⋮ › Agregar a la pantalla principal / Instalar app**.
+3. Aparece el ícono **Finanzas** en tu pantalla de inicio. Se abre a pantalla completa y funciona sin conexión.
+4. Recomendado: activa el **PIN** (Ajustes › PIN de bloqueo) y haz un **respaldo** semanal.

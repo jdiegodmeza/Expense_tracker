@@ -214,3 +214,12 @@ progress { accent-color: var(--primary); height: 10px; }
 .keypad button:active:not(:disabled) { background: var(--primary); color: #fff; }
 .keypad button.blank { visibility: hidden; }
 .keypad button:disabled:not(.blank) { opacity: .4; }
+
+/* ---------- Fase 5: PWA ---------- */
+.pwa-prompt {
+  position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 60; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.15);
+}
+.pwa-prompt span { flex: 1; min-width: 12rem; }

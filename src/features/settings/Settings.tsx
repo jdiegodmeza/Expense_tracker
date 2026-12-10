@@ -6,6 +6,7 @@ import type { PeriodMode } from '../../domain/periods';
 import { useAccounts, useSettings } from '../../hooks';
 import { AccountSelect } from '../onboarding/Onboarding';
 import { AccountsSettings } from './AccountsSettings';
+import { AppSettings } from './AppSettings';
 import { BackupSettings } from './BackupSettings';
 import { CategoriesSettings } from './CategoriesSettings';
 import { HolidaysSettings } from './HolidaysSettings';
@@ -20,6 +21,7 @@ export function SettingsRoutes() {
       <Route path="feriados" element={<HolidaysSettings />} />
       <Route path="respaldo" element={<BackupSettings />} />
       <Route path="pin" element={<PinSettings />} />
+      <Route path="app" element={<AppSettings />} />
     </Routes>
   );
 }
@@ -39,6 +41,7 @@ function SettingsHome() {
         <Link to="feriados">📅 Feriados <span>›</span></Link>
         <Link to="/pagos">🔁 Pagos recurrentes <span>›</span></Link>
         <Link to="respaldo">💾 Respaldo y exportación <span>›</span></Link>
+        <Link to="app">📲 App: instalar y sin conexión <span>›</span></Link>
         <Link to="pin">🔒 PIN de bloqueo <span>{settings.pinHash ? 'Activado ›' : '›'}</span></Link>
       </nav>
 

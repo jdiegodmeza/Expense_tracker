@@ -1,6 +1,6 @@
 # Cómo probar Mis Finanzas
 
-Esta guía explica cómo abrir la app en tu celular mientras aún no está publicada (eso llega en la Fase 5) y qué revisar en cada fase.
+Esta guía explica cómo abrir la app en tu celular, ya sea publicada (GitHub Pages o tu servidor con Tailscale, ver el README) o corriéndola tú mismo para probar, y qué revisar en cada fase.
 
 Hay dos formas de correrla. Elige una:
 
@@ -97,7 +97,7 @@ La app se sirve por **HTTPS** con un certificado de prueba (autofirmado). Hace f
 > **Límite del certificado de prueba:** con un certificado aceptado a mano, Chrome deja usar la app (incluido `crypto.randomUUID`), pero **no registra el Service Worker**, así que no se puede probar el modo sin conexión ni la instalación como app. Para probar eso:
 > - **Codespaces (Opción A):** su dirección `https://…app.github.dev` tiene un certificado válido.
 > - **Chrome con una excepción:** en el celular abre `chrome://flags`, busca **"Insecure origins treated as secure"**, actívalo (*Enabled*), escribe `http://192.168.x.x:5173` (tu IP) y toca **Relaunch**. Luego arranca sin HTTPS con `npm run dev:http` y abre esa dirección `http://`.
-> - **Versión publicada** en GitHub Pages (Fase 5): tiene HTTPS válido.
+> - **Versión publicada** en GitHub Pages: tiene HTTPS válido.
 5. Si no carga:
    - Revisa que estén en la misma Wi-Fi (no en datos móviles).
    - En Windows, acepta el aviso del **Firewall** para Node.js ("Redes privadas"), o búscalo en *Firewall de Windows › Permitir una aplicación*.
@@ -203,6 +203,16 @@ Con los datos de ejemplo ya tienes 6 pagos recurrentes (alquiler, bowling, inter
 - [ ] **PIN:** en **Ajustes › PIN de bloqueo** actívalo (prueba poner dos PIN distintos: debe dar error). Recarga la página: aparece el teclado. Un PIN incorrecto muestra cuántos intentos quedan; 5 fallos obligan a esperar 30 s.
 - [ ] **Volver a la app:** sal de la app más de 1 minuto y vuelve: pide el PIN otra vez.
 - [ ] **Desactivar:** pide el PIN actual.
+
+### Fase 5: Instalar y usar sin conexión
+
+Necesitas la app publicada por HTTPS (GitHub Pages o tu servidor con Tailscale; ver el README).
+
+- [ ] **Instalar:** **Ajustes › App › Instalar app** (o menú ⋮ › Instalar app). Aparece el ícono **Finanzas** en la pantalla de inicio y abre sin barra del navegador.
+- [ ] **Sin conexión:** activa el modo avión y abre la app desde el ícono: debe cargar con tus datos.
+- [ ] **Fotos sin conexión:** con internet, toca **Ajustes › App › Preparar lectura de fotos**. Luego, en modo avión, lee una captura de Yape.
+- [ ] **Actualización:** cuando se publique una versión nueva, al abrir la app aparece **"Hay una versión nueva"** › **Actualizar**.
+- [ ] **Proteger mis datos:** en Ajustes › App debe decir que el navegador protege tus datos (en la app instalada suele concederse solo).
 
 ### Empezar de cero
 **Ajustes › Datos › Borrar todos los datos.** Vuelve al asistente inicial.
