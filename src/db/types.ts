@@ -2,13 +2,14 @@ import type { PeriodMode } from '../domain/periods';
 
 // Todos los montos están en céntimos (enteros). Todas las fechas son "aaaa-mm-dd".
 
-export type AccountKind = 'ahorros' | 'corriente' | 'billetera' | 'efectivo';
+export type AccountKind = 'ahorros' | 'corriente' | 'billetera' | 'efectivo' | 'credito';
 
 export const ACCOUNT_KIND_LABEL: Record<AccountKind, string> = {
   ahorros: 'Cuenta de ahorros',
   corriente: 'Cuenta corriente',
   billetera: 'Billetera digital',
   efectivo: 'Efectivo',
+  credito: 'Tarjeta de crédito',
 };
 
 export interface Account {
@@ -21,13 +22,18 @@ export interface Account {
   initialDate: string;     // fecha del saldo inicial
   archived: boolean;
   order: number;
+  // Solo tarjetas de crédito (kind 'credito'). El saldo de la tarjeta es negativo cuando hay deuda.
+  creditLimit?: number;    // línea de crédito en céntimos
+  closingDay?: number;     // día de cierre (corte) del estado de cuenta, 1-31
+  dueDay?: number;         // último día de pago, 1-31 (en el mes siguiente al cierre)
 }
 
 export type TxType = 'gasto' | 'ingreso' | 'transferencia' | 'ajuste';
-export type PaymentMethod = 'debito' | 'transferencia' | 'yape' | 'efectivo';
+export type PaymentMethod = 'debito' | 'credito' | 'transferencia' | 'yape' | 'efectivo';
 
 export const METHOD_LABEL: Record<PaymentMethod, string> = {
   debito: 'Tarjeta de débito',
+  credito: 'Tarjeta de crédito',
   transferencia: 'Transferencia',
   yape: 'Yape',
   efectivo: 'Efectivo',
@@ -60,6 +66,7 @@ export interface Transaction {
   recurringId?: string;    // pago recurrente que originó el movimiento
   recurringDue?: string;   // vencimiento de la cuota pagada (para deshacer)
   wishId?: string;         // fase 3
+  installments?: number;   // compras con tarjeta de crédito en cuotas (2 o más); sin valor = 1 pago
   createdAt: number;
   updatedAt: number;
 }
@@ -128,6 +135,7 @@ export interface Settings {
   onboardingDone: boolean;
   debitAccountId?: string;   // Tarjeta de débito => cuenta de la que descuenta
   yapeAccountId?: string;    // Yape => cuenta vinculada
+  creditAccountId?: string;  // Tarjeta de crédito => tarjeta por defecto
   salaryAccountId?: string;  // cuenta donde recibo el sueldo
   periodMode: PeriodMode;
   lastMethod: PaymentMethod;

@@ -30,7 +30,8 @@ function SettingsHome() {
   const settings = useSettings();
   const accounts = useAccounts();
   if (!settings || !accounts) return null;
-  const nonCash = accounts.filter((a) => a.kind !== 'efectivo');
+  const nonCash = accounts.filter((a) => a.kind !== 'efectivo' && a.kind !== 'credito');
+  const creditCards = accounts.filter((a) => a.kind === 'credito');
 
   return (
     <div className="page">
@@ -53,6 +54,11 @@ function SettingsHome() {
         <Field label="📲 Yape está vinculado a">
           <AccountSelect accounts={nonCash} value={settings.yapeAccountId} onChange={(id) => db.settings.update('app', { yapeAccountId: id })} />
         </Field>
+        {creditCards.length > 0 && (
+          <Field label="🪪 Tarjeta de crédito por defecto">
+            <AccountSelect accounts={creditCards} value={settings.creditAccountId ?? creditCards[0].id} onChange={(id) => db.settings.update('app', { creditAccountId: id })} />
+          </Field>
+        )}
         <Field label="💼 Recibo el sueldo en">
           <AccountSelect accounts={nonCash} value={settings.salaryAccountId} onChange={(id) => db.settings.update('app', { salaryAccountId: id })} />
         </Field>

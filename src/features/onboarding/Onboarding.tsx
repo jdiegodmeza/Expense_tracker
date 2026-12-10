@@ -35,7 +35,7 @@ export function Onboarding() {
   };
 
   if (!accounts || !settings || !hol) return null;
-  const nonCash = accounts.filter((a) => a.kind !== 'efectivo');
+  const nonCash = accounts.filter((a) => a.kind !== 'efectivo' && a.kind !== 'credito');
 
   return (
     <div className="onboarding">

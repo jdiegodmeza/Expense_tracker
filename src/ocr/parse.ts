@@ -191,7 +191,8 @@ export function parseOcrText(text: string, today = todayISO()): OcrResult {
     r.kind = 'voucher';
     r.method = 'debito';
     if (/anulaci[oó]n|anulad[oa]|\bvoid\b/i.test(lower)) r.warning = 'Es un voucher de ANULACIÓN: normalmente no se registra como gasto.';
-    else if (/cr[eé]dito/i.test(lower) && !/d[eé]bito/i.test(lower)) r.warning = 'El voucher dice tarjeta de CRÉDITO: revisa la cuenta antes de guardar.';
+    // Voucher de tarjeta de crédito: se registra en la tarjeta (cuenta cuando la pagues).
+    if (/cr[eé]dito/i.test(lower) && !/d[eé]bito/i.test(lower)) r.method = 'credito';
   } else if (/\byape/i.test(lower)) { r.method = 'yape'; r.kind = 'yape'; }
   else if (/transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) { r.method = 'transferencia'; r.kind = 'transferencia'; }
   else if (/tarjeta|d[eé]bito/i.test(lower)) r.method = 'debito';

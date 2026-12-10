@@ -78,6 +78,16 @@ Pestaña **Ahorro** (🐷):
 - **Deseos:** artículo, precio estimado, prioridad (alta, media, baja), enlace y nota. Puedes **crear una meta** a partir de un deseo o **vincularlo** a una existente. **✔ Comprado** abre el formulario de gasto prellenado; al guardarlo, el deseo se cierra (y su meta vinculada también). Si eliminas ese gasto, el deseo vuelve a pendiente.
 - Inicio muestra el progreso de tus metas abiertas.
 
+## Tarjetas de crédito
+
+Agrega tu tarjeta en **Ajustes › Cuentas** con el tipo **Tarjeta de crédito**: línea de crédito, día de cierre, último día de pago y deuda actual (sin número de tarjeta).
+
+- **Compras:** registra el gasto con el método **Tarjeta de crédito** (o lee el voucher: si dice CRÉDITO se detecta solo). Puedes elegir **cuotas**: la compra usa tu línea completa al instante, pero cada estado de cuenta cobra solo una cuota.
+- **Cuándo cuenta como gasto:** las compras con tarjeta **no** cuentan en tu resumen cuando las haces; cuenta el **pago de la tarjeta** (transferencia de tu cuenta hacia la tarjeta), cuando pagas. En el gráfico aparece como *Pago de tarjeta*.
+- **Inicio:** deuda total en tarjetas (no resta de tu disponible), línea usada y próximo pago de cada tarjeta, con aviso cuando faltan 3 días o menos o si venció.
+- **Página de la tarjeta:** deuda, línea disponible, monto a pagar del último estado de cuenta y su fecha límite, lo que llevas en el ciclo actual, compras en cuotas pendientes y el botón **Pagar tarjeta**.
+- **Ajustar deuda:** escribe la deuda que ves en el banco y la app crea un ajuste por la diferencia.
+
 ## Pagos recurrentes
 
 **Ajustes › Pagos recurrentes** (o "Ver todos" en la tarjeta *Próximos pagos* de Inicio):
@@ -104,9 +114,9 @@ src/
 ├─ native.ts   detecta si corre como APK (Capacitor)
 ├─ pwa/         instalación, avisos de versión nueva y almacenamiento persistente
 ├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
-├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados, metas, pagos recurrentes
+├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados, metas, pagos recurrentes, tarjetas de crédito
 ├─ components/  componentes reutilizables (formularios, hojas, navegación)
-├─ features/    pantallas: onboarding, dashboard, register, history, savings, recurring, settings
+├─ features/    pantallas: onboarding, dashboard, register, history, savings, recurring, cards, settings
 └─ hooks.ts     lectura reactiva de la base de datos
 ```
 

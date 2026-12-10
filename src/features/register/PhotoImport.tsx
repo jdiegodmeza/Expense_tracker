@@ -88,6 +88,7 @@ export function PhotoImport() {
       time: parsed.time,
       counterparty,
       ocrCounterparty: parsed.counterparty,
+      fromPhoto: true,
       method: parsed.method,
     };
     navigate('/registrar', { state: { prefill } });
