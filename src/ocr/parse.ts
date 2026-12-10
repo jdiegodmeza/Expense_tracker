@@ -13,7 +13,13 @@ export interface OcrResult {
   counterparty?: string;
   method?: PaymentMethod;
   type?: 'gasto' | 'ingreso';
+  kind?: 'yape' | 'transferencia' | 'voucher' | 'boleta'; // tipo de comprobante detectado
+  warning?: string;     // algo que el usuario debe revisar (ej. voucher de anulación)
 }
+
+// Procesadores de pago y marcas que aparecen en vouchers de POS en Perú.
+const POS_BRANDS = /\b(niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|mercado\s*pago|pos\s*bbva|bbva\s*pos|interbank\s*pos)\b/i;
+const POS_HINTS = /\b(autorizaci[oó]n|terminal|lote|ref(?:erencia)?\.?:|no\s+requiere\s+firma|firma\s+del\s+cliente|visa|mastercard|master\s*card|amex|american\s+express|diners)\b|[*xX]{4}[\s*xX]*\d{4}/i;
 
 const MONTHS: Record<string, number> = {
   ene: 1, enero: 1, jan: 1, feb: 2, febrero: 2, mar: 3, marzo: 3, abr: 4, abril: 4, apr: 4,
@@ -43,8 +49,8 @@ export function numberToCents(raw: string): number | null {
 const CURRENCY = String.raw`(?:S\s*\/\s*\.?|S\.\/|S[I1l|]\s|5\s*\/|PEN|soles)`;
 const NUMBER = String.raw`(\d{1,3}(?:[.,\s]\d{3})*(?:\s?[.,]\s?\d{2})?|\d+(?:\s?[.,]\s?\d{2})?)`;
 const AMOUNT_RE = new RegExp(`${CURRENCY}\\s*${NUMBER}`, 'gi');
-const TOTAL_KEYWORDS = /(total\s*a\s*pagar|importe\s*total|^\s*total\b|monto\s*(?:transferido|enviado|pagado|total)?|importe|yapeaste|te\s*yape|pagaste|enviaste)/i;
-const SUBTOTAL = /sub\s*-?\s*total|op\.?\s*gravada|igv|descuento|comisi[oó]n|vuelto|recibido|efectivo/i;
+const TOTAL_KEYWORDS = /(total\s*a\s*pagar|importe\s*total|^\s*total\b|monto\s*(?:transferido|enviado|pagado|total)?|importe|yapeaste|te\s*yape|pagaste|enviaste|venta\s+total)/i;
+const SUBTOTAL = /sub\s*-?\s*total|op\.?\s*gravada|igv|descuento|comisi[oó]n|vuelto|recibido|efectivo|propina/i;
 
 interface Candidate { cents: number; line: number; score: number }
 
@@ -106,7 +112,7 @@ export function detectDate(text: string, today = todayISO()): string | undefined
     if (r) return r;
   }
   // "07 dic. 2026", "7 de diciembre de 2026", "07 dic 2026", "7 dic" (año actual). Solo dentro de una línea.
-  for (const mm of t.matchAll(/\b(\d{1,2})[ \t]*(?:de[ \t]+)?([a-záéíóú]{3,10})\.?[ \t,]*(?:(?:de|del)[ \t]+)?(\d{4})?\b/g)) {
+  for (const mm of t.matchAll(/\b(\d{1,2})[ \t\-/]*(?:de[ \t]+)?([a-záéíóú]{3,10})\.?[ \t,\-/]*(?:(?:de|del)[ \t]+)?(\d{4})?\b/g)) {
     const month = MONTHS[mm[2].normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
     if (!month) continue;
     let year = mm[3] ? +mm[3] : +today.slice(0, 4);
@@ -131,7 +137,7 @@ export function detectTime(text: string): string | undefined {
 }
 
 const NAME_KEYWORDS = /^(?:para|destino|destinatario|beneficiario|nombre\s+del\s+(?:destinatario|beneficiario)|enviado\s+a|yapeaste\s+a|pagaste\s+a|comercio|establecimiento|raz[oó]n\s+social|cliente\s+destino)\b\s*[:\-]?\s*(.*)$/i;
-const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@)/i;
+const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@|niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|^\W*(?:visa|mastercard|amex|diners)\b|d[eé]bito|cr[eé]dito|terminal|autorizaci|^\W*(?:venta|compra|anulaci[oó]n|devoluci[oó]n|duplicado|cliente|comercio)\W*$|lima\s*$|^\W*(?:san|santiago)\s+\w+\s*-\s*lima)/i;
 
 function looksLikeName(line: string): boolean {
   const letters = (line.match(/[a-záéíóúñ]/gi) ?? []).length;
@@ -177,9 +183,19 @@ export function parseOcrText(text: string, today = todayISO()): OcrResult {
     time: detectTime(text),
     counterparty: detectCounterparty(lines),
   };
-  if (/\byape/i.test(lower)) r.method = 'yape';
-  else if (/transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) r.method = 'transferencia';
-  else if (/tarjeta|d[eé]bito|visa|mastercard|\*{2,}\s*\d{4}/i.test(lower)) r.method = 'debito';
-  r.type = /te\s+yape(?:aron|ó)|recibiste|abono\s+recibido|dep[oó]sito\s+recibido/i.test(lower) ? 'ingreso' : 'gasto';
+  // Las constancias de transferencia también traen "Referencia:"; por eso las pistas genéricas
+  // solo cuentan si el texto no parece Yape ni transferencia.
+  const looksLikeTransfer = /\byape|transferencia|transferiste/i.test(lower);
+  const isVoucher = POS_BRANDS.test(text) || (POS_HINTS.test(text) && !looksLikeTransfer);
+  if (isVoucher) {
+    r.kind = 'voucher';
+    r.method = 'debito';
+    if (/anulaci[oó]n|anulad[oa]|\bvoid\b/i.test(lower)) r.warning = 'Es un voucher de ANULACIÓN: normalmente no se registra como gasto.';
+    else if (/cr[eé]dito/i.test(lower) && !/d[eé]bito/i.test(lower)) r.warning = 'El voucher dice tarjeta de CRÉDITO: revisa la cuenta antes de guardar.';
+  } else if (/\byape/i.test(lower)) { r.method = 'yape'; r.kind = 'yape'; }
+  else if (/transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) { r.method = 'transferencia'; r.kind = 'transferencia'; }
+  else if (/tarjeta|d[eé]bito/i.test(lower)) r.method = 'debito';
+  if (!r.kind && /boleta|factura|ticket|ruc/i.test(lower)) r.kind = 'boleta';
+  r.type = /te\s+yape(?:aron|ó)|recibiste|abono\s+recibido|dep[oó]sito\s+recibido|devoluci[oó]n|extorno|reembolso/i.test(lower) ? 'ingreso' : 'gasto';
   return r;
 }

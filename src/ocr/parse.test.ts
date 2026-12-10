@@ -63,3 +63,56 @@ VUELTO S/ 4.10`, TODAY);
 it('nombres en mayúsculas se vuelven legibles', () => {
   expect(parseOcrText('Para: JOSE DE LA CRUZ SAC', TODAY).counterparty).toBe('Jose De La Cruz SAC');
 });
+
+describe('vouchers de tarjeta (POS)', () => {
+  it('voucher Niubiz con importe, débito y fecha de 2 dígitos', () => {
+    const r = parseOcrText(`NIUBIZ
+TOTTUS MIRAFLORES
+AV. JOSE LARCO 1234 MIRAFLORES
+RUC: 20508565934
+TERMINAL: 12345678 COMERCIO: 098765432
+VISA DEBITO
+************1234
+VENTA
+FECHA: 07/12/26 HORA: 14:32:10
+REF: 000123 LOTE: 0045
+AUTORIZACION: 654321
+IMPORTE S/ 45.90
+NO REQUIERE FIRMA`, TODAY);
+    expect(r).toMatchObject({
+      amount: 4590, date: '2026-12-07', time: '14:32', counterparty: 'Tottus Miraflores',
+      method: 'debito', type: 'gasto', kind: 'voucher',
+    });
+    expect(r.warning).toBeUndefined();
+  });
+
+  it('voucher Izipay con propina: toma el TOTAL, no el monto sin propina', () => {
+    const r = parseOcrText(`izipay
+RESTAURANTE EL PUNTO AZUL
+SAN ISIDRO - LIMA
+MASTERCARD
+XXXX XXXX XXXX 9876
+COMPRA
+07-DIC-2026 21:05
+MONTO: S/ 120.00
+PROPINA: S/ 12.00
+TOTAL: S/ 132.00`, TODAY);
+    expect(r).toMatchObject({ amount: 13200, date: '2026-12-07', time: '21:05', counterparty: 'Restaurante El Punto Azul', method: 'debito', kind: 'voucher' });
+  });
+
+  it('montos en PEN y anulaciones avisan', () => {
+    const r = parseOcrText(`VISANET\nFARMACIA UNIVERSAL\nANULACION\nFECHA 05/12/2026 10:10\nTOTAL PEN 25.50`, TODAY);
+    expect(r).toMatchObject({ amount: 2550, counterparty: 'Farmacia Universal', kind: 'voucher' });
+    expect(r.warning).toMatch(/anulaci/i);
+  });
+
+  it('devolución con tarjeta es ingreso', () => {
+    const r = parseOcrText(`NIUBIZ\nSAGA FALABELLA\nDEVOLUCION\n06/12/2026 16:00\nIMPORTE S/ 89.90`, TODAY);
+    expect(r).toMatchObject({ amount: 8990, type: 'ingreso', counterparty: 'Saga Falabella' });
+  });
+});
+
+it('una constancia de transferencia con "Referencia:" no se confunde con voucher', () => {
+  const r = parseOcrText('Constancia de transferencia\nMonto transferido\nS/ 300.00\nReferencia: 998877\nDestino\nAna Torres', TODAY);
+  expect(r).toMatchObject({ kind: 'transferencia', method: 'transferencia', amount: 30000 });
+});

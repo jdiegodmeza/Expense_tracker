@@ -151,7 +151,7 @@ Para detener la app: en la terminal presiona **Ctrl + C**.
 
 ### Fase 2: Registro desde captura o foto
 
-Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Yape recibido**, una **constancia de transferencia** de tu banco y una **foto de una boleta**.
+Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Yape recibido**, una **constancia de transferencia** de tu banco una **foto de una boleta** y una **foto de un voucher de tarjeta** (el papelito que imprime el POS).
 
 1. Toca **+ › 📷 Desde foto › Elegir imagen o tomar foto**.
 2. La primera vez descarga el motor de lectura (~5 MB) y tarda un poco más. Las siguientes son más rápidas.
@@ -163,6 +163,7 @@ Prepara antes en tu galería: una captura de un **Yape enviado**, una de un **Ya
 | Yape recibido | Igual, pero tipo **Ingreso** |
 | Transferencia | Monto transferido (no la comisión), fecha, hora, destinatario, método **Transferencia** |
 | Boleta | El **TOTAL** (no el subtotal, IGV ni vuelto), fecha, hora y nombre del comercio |
+| Voucher de tarjeta (POS) | El **IMPORTE** (o el TOTAL si hay propina), fecha, hora, comercio, método **Tarjeta de débito**. Si es una anulación, muestra un aviso |
 
 4. Toca **Revisar y guardar →**: el formulario se abre prellenado. Corrige lo necesario y guarda.
 5. Sube una captura de un comercio que ya registraste antes: la **categoría debe sugerirse sola**.

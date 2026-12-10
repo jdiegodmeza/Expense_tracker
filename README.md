@@ -48,11 +48,11 @@ Resumen:
 
 ## Registro desde captura o foto (OCR)
 
-En **Registrar › 📷 Desde foto** subes una captura de Yape, de una transferencia o una foto de boleta. La app:
+En **Registrar › 📷 Desde foto** subes una captura de Yape o de una transferencia, o tomas una foto (botón **📸 Tomar foto**, abre la cámara directo) a un **voucher de tarjeta (POS)** o una boleta. La app:
 
 1. Preprocesa la imagen en el celular (agranda, escala de grises, contraste e inversión si el fondo es oscuro).
 2. Lee el texto con Tesseract.js (español + inglés).
-3. Detecta monto, fecha, hora, comercio o persona, método (Yape / transferencia / débito) y si es ingreso ("Te yapearon").
+3. Detecta monto, fecha, hora, comercio o persona, método (Yape / transferencia / débito) y si es ingreso ("Te yapearon", devoluciones). En vouchers POS (Niubiz, Izipay, VisaNet…) toma el IMPORTE o el TOTAL con propina, el nombre del comercio, y avisa si el voucher es de anulación o de tarjeta de crédito.
 4. Abre el formulario prellenado para que revises antes de guardar. Si ya registraste antes a ese comercio, sugiere su categoría.
 
 La imagen **no se guarda**. Los archivos del OCR (motor y modelos `spa` y `eng`, ~5 MB descargados una vez) se copian a `public/ocr/` desde `node_modules` al correr `npm run dev` o `npm run build` (script `scripts/copy-ocr-assets.mjs`), así no dependen de ningún servicio externo.

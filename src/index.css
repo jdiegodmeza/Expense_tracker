@@ -162,3 +162,5 @@ input[type='checkbox'] { width: 20px; height: 20px; min-height: 0; accent-color:
 .raw-text pre { white-space: pre-wrap; font-size: .8rem; background: var(--bg); padding: 8px; border-radius: 8px; max-height: 260px; overflow: auto; }
 progress { accent-color: var(--primary); height: 10px; }
 .backup-reminder { display: block; text-decoration: none; color: var(--text); margin-bottom: 12px; }
+.notice.warn { background: #fef3c7; color: #92400e; }
+@media (prefers-color-scheme: dark) { .notice.warn { background: #451a03; color: #fde68a; } }
