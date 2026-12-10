@@ -36,7 +36,7 @@ export function CardSummary({ card, status }: { card: Account; status: CardStatu
       <div className="goal-head"><strong>🪪 {card.name}</strong><span className="small muted">Disponible {formatMoney(status.available)}</span></div>
       <div className="progress"><div style={{ width: `${status.usedPct}%` }} className={status.usedPct >= 90 ? 'over' : ''} /></div>
       <div className="goal-head small">
-        <span>Deuda {formatMoney(status.debt)} de {formatMoney(status.limit)}</span>
+        <span>Deuda <span className="money">{formatMoney(status.debt)}</span></span>
         {next.amount > 0
           ? <span className={next.overdue || next.daysLeft <= 3 ? 'due-badge' : 'muted'}>Pagar {formatMoney(next.amount)} · {dueLabel(status)}</span>
           : <span className="muted">Nada por pagar</span>}
