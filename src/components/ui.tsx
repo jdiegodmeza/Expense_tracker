@@ -57,14 +57,22 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
-  return (
-    <label className="field">
+/**
+ * Campo con etiqueta. Para un solo control (input/select) usa <label>.
+ * Para grupos de botones (chips, Segmented) pasa `group`: usa un <div role="group">,
+ * porque un <label> le pondría su texto al primer botón y lo activaría al tocar la etiqueta.
+ */
+export function Field({ label, children, hint, group }: { label: string; children: ReactNode; hint?: ReactNode; group?: boolean }) {
+  const content = (
+    <>
       <span className="field-label">{label}</span>
       {children}
       {hint && <span className="field-hint">{hint}</span>}
-    </label>
+    </>
   );
+  return group
+    ? <div className="field" role="group" aria-label={label}>{content}</div>
+    : <label className="field">{content}</label>;
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: {

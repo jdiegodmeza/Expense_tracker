@@ -8,10 +8,12 @@ import type { Account } from '../../db/types';
 import { needsBackupReminder } from '../../backup/backup';
 import { computeTotals } from '../../domain/balances';
 import { formatMoney } from '../../domain/money';
+import { goalProgress } from '../../domain/goals';
 import { lastPeriods } from '../../domain/periods';
+import { todayISO } from '../../domain/dates';
 import { expenseByCategory, summarize } from '../../domain/summary';
 import {
-  useAccountMap, useAccounts, useCategoryMap, useHolidaySet, usePeriod, useSettings, useTransactions,
+  useAccountMap, useAccounts, useCategoryMap, useGoals, useHolidaySet, usePeriod, useSettings, useTransactions,
 } from '../../hooks';
 
 // Paleta para el gráfico de dona (se repite si hay más categorías).
@@ -26,6 +28,7 @@ export function Dashboard() {
   const hol = useHolidaySet();
   const { period } = usePeriod();
   const [adjusting, setAdjusting] = useState<Account | null>(null);
+  const goals = useGoals();
 
   const totals = useMemo(() => (accounts && txs ? computeTotals(accounts, txs) : null), [accounts, txs]);
   const summary = useMemo(() => (txs && period ? summarize(txs, period, accountMap) : null), [txs, period, accountMap]);
@@ -140,8 +143,24 @@ export function Dashboard() {
         </div>
       </section>
 
+      {/* Progreso de metas */}
+      <section className="card">
+        <div className="goal-head"><h3>Metas de ahorro</h3><Link to="/ahorro" className="small">Ver todas →</Link></div>
+        {(goals ?? []).filter((g) => !g.closed).length === 0 ? (
+          <Empty>Aún no tienes metas. <Link to="/ahorro">Crear una</Link></Empty>
+        ) : (goals ?? []).filter((g) => !g.closed).slice(0, 4).map((g) => {
+          const p = goalProgress(g, todayISO());
+          return (
+            <div key={g.id} className="mini-goal">
+              <div className="goal-head small"><span>{p.reached ? '🎉 ' : ''}{g.name}</span><span>{Math.round(p.pct)}% · faltan {formatMoney(p.remaining)}</span></div>
+              <div className="progress"><div style={{ width: `${p.pct}%` }} className={p.reached ? 'done' : ''} /></div>
+            </div>
+          );
+        })}
+      </section>
+
       <section className="card muted small">
-        Próximos pagos y metas de ahorro aparecerán aquí en las siguientes fases. <Link to="/historial">Ver historial →</Link>
+        Los próximos pagos aparecerán aquí en la Fase 4. <Link to="/historial">Ver historial →</Link>
       </section>
 
       {adjusting && (

@@ -17,6 +17,8 @@ export type TxPrefill = Partial<Pick<Transaction,
   'type' | 'amount' | 'date' | 'time' | 'counterparty' | 'note' | 'categoryId' | 'subcategoryId' | 'method' | 'accountId'>> & {
   /** Nombre tal como lo leyó el OCR, para aprender si el usuario lo corrige. */
   ocrCounterparty?: string;
+  /** Deseo que se está comprando: al guardar, queda como comprado. */
+  wishId?: string;
 };
 
 /** Cuenta que corresponde a un método de pago según la configuración. */
@@ -170,7 +172,16 @@ export function TxForm() {
       tx.recurringId = old?.recurringId;
       tx.wishId = old?.wishId;
     }
+    if (!id && prefill?.wishId) tx.wishId = prefill.wishId;
     await db.transactions.put(tx);
+    // Compra de un deseo: cerrar el deseo y su meta (si tenía una).
+    if (!id && prefill?.wishId) {
+      const wish = await db.wishes.get(prefill.wishId);
+      if (wish) {
+        await db.wishes.update(wish.id, { status: 'comprado', txId: tx.id });
+        if (wish.goalId) await db.goals.update(wish.goalId, { closed: true });
+      }
+    }
     // Si el nombre vino del OCR y el usuario lo corrigió, recordarlo para la próxima vez.
     const ocrName = prefill?.ocrCounterparty;
     const aliases = { ...(settings.merchantAliases ?? {}) };
@@ -194,7 +205,10 @@ export function TxForm() {
 
   const remove = async () => {
     if (id && confirm('¿Eliminar este movimiento?')) {
+      const tx = await db.transactions.get(id);
       await db.transactions.delete(id);
+      // Si era la compra de un deseo, el deseo vuelve a estar pendiente.
+      if (tx?.wishId) await db.wishes.update(tx.wishId, { status: 'pendiente', txId: undefined });
       navigate(-1);
     }
   };
@@ -207,7 +221,8 @@ export function TxForm() {
       <PageHeader title={editing ? 'Editar movimiento' : 'Registrar'} right={!editing && (
         <button className="btn small ghost" onClick={() => navigate('/registrar/foto')} title="Desde captura o foto">📷 Desde foto</button>
       )} />
-      {prefill && !editing && <p className="notice">Revisa y corrige los datos detectados antes de guardar.</p>}
+      {prefill && !editing && !prefill.wishId && <p className="notice">Revisa y corrige los datos detectados antes de guardar.</p>}
+      {prefill?.wishId && !editing && <p className="notice">🛍️ Registra el gasto con el precio real. Al guardar, el deseo se marcará como comprado{' '}y su meta (si tiene) se cerrará.</p>}
 
       <form className="form" onSubmit={(e) => { e.preventDefault(); save(false); }}>
         <Segmented value={draft.type} onChange={changeType} options={[
@@ -231,7 +246,7 @@ export function TxForm() {
 
         {draft.type !== 'transferencia' ? (
           <>
-            <Field label="Método de pago">
+            <Field label="Método de pago" group>
               <div className="chips">
                 {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => (
                   <button key={m} type="button" className={`chip ${draft.method === m ? 'active' : ''}`} onClick={() => changeMethod(m)}>

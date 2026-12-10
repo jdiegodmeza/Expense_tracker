@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useMemo } from 'react';
 import { db } from './db/db';
-import type { Account, Category, Settings, Transaction } from './db/types';
+import type { Account, Category, Goal, Settings, Transaction, Wish } from './db/types';
 import { periodByKey, type Period } from './domain/periods';
 
 // Hooks que leen IndexedDB y se actualizan solos cuando cambian los datos.
@@ -48,6 +48,14 @@ export function useTransactions(): Transaction[] | undefined {
     // Mismo día: el último registrado primero.
     return all.sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : 0));
   });
+}
+
+export function useGoals(): Goal[] | undefined {
+  return useLiveQuery(() => db.goals.toArray().then((g) => g.sort((a, b) => a.createdAt - b.createdAt)));
+}
+
+export function useWishes(): Wish[] | undefined {
+  return useLiveQuery(() => db.wishes.toArray());
 }
 
 // ---- Periodo seleccionado (compartido entre Inicio e Historial) ----
