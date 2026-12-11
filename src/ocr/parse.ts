@@ -137,7 +137,7 @@ export function detectTime(text: string): string | undefined {
 }
 
 const NAME_KEYWORDS = /^(?:para|destino|destinatario|beneficiario|nombre\s+del\s+(?:destinatario|beneficiario)|enviado\s+a|yapeaste\s+a|pagaste\s+a|comercio|establecimiento|raz[oó]n\s+social|cliente\s+destino)\b\s*[:\-]?\s*(.*)$/i;
-const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@|niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|^\W*(?:visa|mastercard|amex|diners)\b|d[eé]bito|cr[eé]dito|terminal|autorizaci|^\W*(?:venta|compra|anulaci[oó]n|devoluci[oó]n|duplicado|cliente|comercio)\W*$|lima\s*$|^\W*(?:san|santiago)\s+\w+\s*-\s*lima)/i;
+const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@|niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|^\W*(?:visa|mastercard|amex|diners)\b|d[eé]bito|cr[eé]dito|terminal|autorizaci|^\W*(?:venta|compra|anulaci[oó]n|devoluci[oó]n|duplicado|cliente|comercio)\W*$|lima\s*$|^\W*(?:san|santiago)\s+\w+\s*-\s*lima|\b\d+\s*(?:un|und|unid|uds?)\b|\bx\s*\d+[.,]\d{2}|cajer[oa]|mesa\s*:|sucursal|productos)/i;
 
 function looksLikeName(line: string): boolean {
   const letters = (line.match(/[a-záéíóúñ]/gi) ?? []).length;
@@ -146,8 +146,14 @@ function looksLikeName(line: string): boolean {
   return letters >= 3 && letters > digits * 2 && line.trim().length <= 60 && !hasAmount && !NOT_A_NAME.test(line);
 }
 
+// Sufijos de razón social (y cómo suele leerlos mal el OCR, p. ej. "S.A.C." => "SU").
+const LEGAL_SUFFIX = /\s+(?:S\.?\s?A\.?\s?C\.?|S\.?\s?A\.?\s?A\.?|S\.?\s?A\.?|E\.?\s?I\.?\s?R\.?\s?L\.?|S\.?\s?R\.?\s?L\.?|SU|SAG)\s*$/i;
+
 function clean(name: string): string {
-  return name.replace(/[*•|_~"“”]/g, ' ').replace(/\s+/g, ' ').trim()
+  const base = name.replace(/[*•|_~"“”]/g, ' ').replace(/\s+/g, ' ').trim();
+  // Quita "S.A.C." y similares si queda un nombre de al menos 2 palabras.
+  const noSuffix = base.replace(LEGAL_SUFFIX, '');
+  return (noSuffix.split(' ').length >= 2 ? noSuffix : base)
     // "JUAN PEREZ" => "Juan Perez" (más legible); deja intactos nombres con minúsculas
     .replace(/^[A-ZÁÉÍÓÚÑ0-9 .&-]+$/, (s) => s.split(' ').map((w) =>
       // Siglas como "S.A." o "SAC" se dejan en mayúsculas
@@ -155,6 +161,9 @@ function clean(name: string): string {
 }
 
 export function detectCounterparty(lines: string[]): string | undefined {
+  // En boletas y facturas el comercio está en la cabecera; la regla de Yape (nombre bajo el monto)
+  // tomaría un producto de la lista, así que no se usa.
+  const isReceipt = lines.some((l) => /boleta|factura|\bruc\b|r\.u\.c|op\.?\s*gravad/i.test(l));
   // 1) Etiquetas explícitas: "Destino: Juan Pérez" o la etiqueta y el nombre en la línea siguiente
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(NAME_KEYWORDS);
@@ -165,7 +174,7 @@ export function detectCounterparty(lines: string[]): string | undefined {
   }
   // 2) Pantallas tipo Yape: el nombre va justo después de una línea que solo tiene el monto
   const amountOnly = new RegExp(`^\\s*${CURRENCY}\\s*${NUMBER}\\s*$`, 'i');
-  const amountLine = lines.findIndex((l) => amountOnly.test(l));
+  const amountLine = isReceipt ? -1 : lines.findIndex((l) => amountOnly.test(l));
   if (amountLine >= 0) {
     for (const l of lines.slice(amountLine + 1, amountLine + 3)) if (looksLikeName(l)) return clean(l);
   }

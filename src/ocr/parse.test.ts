@@ -46,7 +46,7 @@ IGV 7.00
 TOTAL S/ 45.90
 EFECTIVO S/ 50.00
 VUELTO S/ 4.10`, TODAY);
-    expect(r).toMatchObject({ amount: 4590, date: '2026-12-04', time: '19:05', counterparty: 'Hipermercados Tottus S.A.' });
+    expect(r).toMatchObject({ amount: 4590, date: '2026-12-04', time: '19:05', counterparty: 'Hipermercados Tottus' });
   });
 
   it('lecturas imperfectas del símbolo y formato 1.234,50', () => {
@@ -61,7 +61,7 @@ VUELTO S/ 4.10`, TODAY);
 });
 
 it('nombres en mayúsculas se vuelven legibles', () => {
-  expect(parseOcrText('Para: JOSE DE LA CRUZ SAC', TODAY).counterparty).toBe('Jose De La Cruz SAC');
+  expect(parseOcrText('Para: JOSE DE LA CRUZ SAC', TODAY).counterparty).toBe('Jose De La Cruz');
 });
 
 describe('vouchers de tarjeta (POS)', () => {
@@ -122,5 +122,44 @@ describe('voucher de tarjeta de crédito', () => {
     const r = parseOcrText(`NIUBIZ\nRESTAURANTE EL FARO\nVISA CREDITO\n**** **** **** 1234\nFECHA 05/12/26 HORA 20:15\nIMPORTE S/ 86.50\nAPROBADO`);
     expect(r).toMatchObject({ kind: 'voucher', method: 'credito', amount: 8650 });
     expect(r.warning).toBeUndefined();
+  });
+});
+
+describe('boletas reales', () => {
+  // Texto que Tesseract leyó de una foto real de boleta (cafetería en Surco), con sus errores de lectura.
+  const RAW = `CABINA LIMA SU
+V. La Encalada 398, Sureo
+Sucursa) Punto de Venta - 2060627 1906
+LA ENCALADA 398, SURCO
+Uc: 20606271906
+BOLETA DE VENTA ELECTRÓNICA:
+BX01-00061139
+Cuenta: Mesa: M3
+Fecha: 2026-12-10 Hora: 20:50
+Cajero: Dulce Vasquez
+oa LS TTUDUC TOS E
+Cold brew 1 Un x 15.00
+S/15.00
+Jugo Tropical 1 Un x 19.00
+Nota: HELADO
+3/19.00
+Cinnamon Rol] 1 Un x 12.00
+$/12.00
+k á 70% cacao 1 Un x 16.50
+Keke de plátano 5/16/50
+OP. GRAVADAS 5150.55
+I.6.V 9
+IMPORTE TOTAL 5/62.50
+SON: SESENTA Y DOS CON 50/100 E
+Tarjeta ;`;
+
+  it('toma el comercio de la cabecera, no un producto', () => {
+    const r = parseOcrText(RAW, '2026-12-11');
+    expect(r).toMatchObject({ amount: 6250, date: '2026-12-10', time: '20:50', kind: 'boleta', counterparty: 'Cabina Lima' });
+  });
+
+  it('quita la razón social S.A.C. del nombre', () => {
+    expect(parseOcrText('HIPERMERCADOS TOTTUS S.A.\nRUC 20508565934\nBOLETA DE VENTA\nTOTAL S/ 45.90', '2026-12-11').counterparty)
+      .toBe('Hipermercados Tottus');
   });
 });
