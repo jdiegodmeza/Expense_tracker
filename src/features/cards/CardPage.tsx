@@ -66,11 +66,11 @@ export function CardPage() {
   const pay = (amount: number) => navigate('/registrar', { state: { prefill: payCardPrefill(card, amount, settings) } });
 
   return (
-    <div className="page">
+    <div className="page wide">
       <Link to="/" className="back-link">‹ Inicio</Link>
       <PageHeader title={card.name} />
 
-      <section className="card">
+      <section className="card span-all">
         <div className="totals three">
           <div><small>Deuda</small><Money cents={status.debt} className="big neg" /></div>
           <div><small>Disponible</small><Money cents={status.available} className="big" /></div>

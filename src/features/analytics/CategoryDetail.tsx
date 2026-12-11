@@ -54,11 +54,11 @@ export function CategoryDetail() {
   const name = cat?.name ?? 'Sin categoría';
 
   return (
-    <div className="page">
+    <div className="page wide">
       <Link to="/analisis" className="back-link">‹ Análisis</Link>
       <header className="page-header"><h1 className="inline-ico"><CatIcon icon={cat?.icon} /> {name}</h1></header>
 
-      <section className="card">
+      <section className="card span-all">
         <PeriodSwitcher />
         <small className="muted">Gastaste</small>
         <div className="hero-amount">{formatMoney(data.total)}</div>

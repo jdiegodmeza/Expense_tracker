@@ -39,7 +39,7 @@ function SettingsHome() {
   const creditCards = accounts.filter((a) => a.kind === 'credito');
 
   return (
-    <div className="page">
+    <div className="page wide">
       <PageHeader title="Ajustes" />
       <nav className="card list menu">
         <Link to="cuentas"><span><Ico as={Landmark} /> Cuentas</span> <span>›</span></Link>
@@ -94,6 +94,7 @@ function SettingsHome() {
 
       <section className="card form">
         <h3>Datos</h3>
+        <div className="row-actions">
         <button className="btn ghost" onClick={async () => {
           if (confirm('Se BORRARÁN todos tus datos y se cargarán datos de ejemplo. ¿Continuar?')) await loadSampleData();
         }}>Cargar datos de ejemplo</button>
@@ -101,6 +102,7 @@ function SettingsHome() {
           if (confirm('Se borrarán TODOS tus datos (cuentas, movimientos, ajustes). No se puede deshacer. ¿Continuar?')
             && confirm('¿Seguro? Esta es la última confirmación.')) await wipeAll();
         }}>Borrar todos los datos</button>
+        </div>
       </section>
       <p className="muted small center">Mis Finanzas · tus datos se guardan solo en este dispositivo.</p>
     </div>

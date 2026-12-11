@@ -79,7 +79,7 @@ export function History() {
   const activeFilters = [f.type, f.accountId, f.categoryId, f.method].filter(Boolean).length;
 
   return (
-    <div className="page">
+    <div className="page medium">
       <PageHeader title="Gastos" right={
         <button className="btn small ghost" onClick={() => setShowFilters((s) => !s)}>
           Filtros{activeFilters ? ` (${activeFilters})` : ''}

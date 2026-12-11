@@ -33,7 +33,7 @@ export function Savings() {
   const hasSavingsAccount = accounts.some((a) => a.isSavings);
 
   return (
-    <div className="page">
+    <div className="page medium">
       <PageHeader title="Ahorro" />
       <section className="card">
         <div className="totals three">
@@ -85,11 +85,13 @@ function GoalsTab({ goals, wishes, saved }: { goals: Goal[]; wishes: Wish[]; sav
     <>
       <button className="btn primary block" onClick={() => setEditing('new')}>+ Nueva meta</button>
       {open.length === 0 && <Empty>Aún no tienes metas. Crea una, por ejemplo "Bola nueva" o "Fondo de emergencia".</Empty>}
-      {open.map((g) => (
-        <GoalCard key={g.id} goal={g} wish={wishes.find((w) => w.id === g.wishId)}
-          onAllocate={() => setAllocating(g)} onEdit={() => setEditing(g)}
-          onClose={() => toggleClosed(g)} onDelete={() => remove(g)} />
-      ))}
+      <div className="card-grid">
+        {open.map((g) => (
+          <GoalCard key={g.id} goal={g} wish={wishes.find((w) => w.id === g.wishId)}
+            onAllocate={() => setAllocating(g)} onEdit={() => setEditing(g)}
+            onClose={() => toggleClosed(g)} onDelete={() => remove(g)} />
+        ))}
+      </div>
 
       {closed.length > 0 && (
         <>
@@ -183,6 +185,7 @@ function WishesTab({ goals, wishes, saved }: { goals: Goal[]; wishes: Wish[]; sa
     <>
       <button className="btn primary block" onClick={() => setEditing('new')}>+ Nuevo deseo</button>
       {pending.length === 0 && <Empty>Tu lista de deseos está vacía.</Empty>}
+      <div className="card-grid">
       {pending.map((w) => {
         const goal = w.goalId ? goals.find((g) => g.id === w.goalId) : undefined;
         const p = goal ? goalProgress(goal, todayISO()) : undefined;
@@ -214,6 +217,7 @@ function WishesTab({ goals, wishes, saved }: { goals: Goal[]; wishes: Wish[]; sa
           </div>
         );
       })}
+      </div>
 
       {bought.length > 0 && (
         <>

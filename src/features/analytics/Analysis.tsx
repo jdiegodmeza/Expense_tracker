@@ -112,11 +112,11 @@ export function Analysis() {
   const daysToPay = diffDays(today, data.payday);
 
   return (
-    <div className="page">
+    <div className="page wide">
       <PageHeader title="Gastos" />
       <GastosTabs active="analisis" />
 
-      <section className="card">
+      <section className="card span-all">
         <PeriodSwitcher />
         {data.total === 0 ? <Empty>Sin gastos en este periodo.</Empty> : (
           <>

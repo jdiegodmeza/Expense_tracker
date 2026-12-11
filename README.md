@@ -133,6 +133,16 @@ En la primera pantalla toca **"Probar con datos de ejemplo"**, o en **Ajustes �
 
 > El service worker solo funciona con HTTPS (o `localhost`). Con `npm run dev` y el certificado de prueba la app se puede usar, pero no se instala ni funciona sin conexión: para eso usa una de las opciones de abajo.
 
+## Versión de escritorio
+
+La misma app se adapta a pantallas grandes, sin instalar nada aparte:
+
+- **Desde 900 px de ancho** (laptop o monitor): menú lateral con *Registrar* destacado, accesos directos a *Movimientos* y *Pagos recurrentes*, y ventanas centradas en vez de hojas inferiores.
+- **Desde 1180 px**: Inicio, Gastos, el detalle de categoría, la tarjeta de crédito y Ajustes acomodan sus tarjetas en dos columnas.
+- En el celular todo sigue igual (barra inferior).
+
+**Importante:** cada navegador guarda sus propios datos. Lo que registres en la computadora no aparece en el celular, ni al revés. Para pasar datos de uno a otro usa *Ajustes › Respaldo* (descargar en uno, restaurar en el otro). Esto aplica también si la sirves desde tu servidor Proxmox: el servidor solo entrega la app; los datos siguen en cada dispositivo.
+
 ## Despliegue
 
 Tus datos **nunca** se suben: lo que se publica es solo el código. Cada dirección (GitHub Pages, tu servidor, `localhost`) guarda sus propios datos; para pasar de una a otra usa **Respaldo › Descargar** y luego **Restaurar**.
