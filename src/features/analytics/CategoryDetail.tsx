@@ -8,7 +8,7 @@ import { db } from '../../db/db';
 import { bySubcategory, deltaPct, spendIn, sum, topMerchants } from '../../domain/analytics';
 import { formatDate } from '../../domain/dates';
 import { centsToInput, formatMoney, parseMoney } from '../../domain/money';
-import { lastPeriods, shiftPeriod } from '../../domain/periods';
+import { lastPeriods, periodCfg, shiftPeriod } from '../../domain/periods';
 import { useAccountMap, useCategoryMap, useHolidaySet, usePeriod, useSettings, useTransactions } from '../../hooks';
 import { Delta, HBar } from './parts';
 
@@ -36,14 +36,14 @@ export function CategoryDetail() {
   const data = useMemo(() => {
     if (!txs || !period || !settings || !hol) return null;
     const mine = txs.filter((t) => t.type === 'gasto' && (t.categoryId ?? '') === id);
-    const prevP = shiftPeriod(period, -1, settings.periodMode, hol);
+    const prevP = shiftPeriod(period, -1, periodCfg(settings), hol);
     const cur = spendIn(mine, period).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
     const total = sum(cur);
     return {
       prevP, cur, total, prevTotal: sum(spendIn(mine, prevP)),
       subs: bySubcategory(cur, categoryMap),
       merchants: topMerchants(cur, 5),
-      trend: lastPeriods(period, 6, settings.periodMode, hol).map((p) => ({ name: p.label.slice(0, 3), Gasto: sum(spendIn(mine, p)) / 100 })),
+      trend: lastPeriods(period, 6, periodCfg(settings), hol).map((p) => ({ name: p.short, Gasto: sum(spendIn(mine, p)) / 100 })),
     };
   }, [txs, period, settings, hol, id, categoryMap]);
 

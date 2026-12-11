@@ -62,7 +62,7 @@ describe('tarjeta de crédito: estado', () => {
 
 describe('resumen con tarjeta de crédito', () => {
   const accounts = new Map([[card.id, card], [bank.id, bank]]);
-  const p = { key: '2026-12', start: '2026-11-30', end: '2026-12-30', label: 'Dic 2026' };
+  const p = { key: '2026-12', start: '2026-11-30', end: '2026-12-30', label: 'Dic 2026', short: 'Dic' };
   const txs = [
     tx({ date: '2026-12-02', amount: 15000, categoryId: 'comida' }),                                   // compra con tarjeta: no cuenta
     tx({ date: '2026-12-03', amount: 5000, accountId: 'bcp', categoryId: 'transporte' }),             // gasto normal

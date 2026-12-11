@@ -1,5 +1,5 @@
 import { formatDate, todayISO } from '../domain/dates';
-import { periodOf, shiftPeriod } from '../domain/periods';
+import { periodCfg, periodOf, shiftPeriod } from '../domain/periods';
 import { useHolidaySet, usePeriod, useSettings } from '../hooks';
 
 /** Selector "‹ Dic 2026 ›" con el rango de fechas del periodo. */
@@ -8,7 +8,7 @@ export function PeriodSwitcher() {
   const settings = useSettings();
   const hol = useHolidaySet();
   if (!period || !settings || !hol) return null;
-  const mode = settings.periodMode;
+  const mode = periodCfg(settings);
   const current = periodOf(todayISO(), mode, hol);
   return (
     <div className="period-switcher">

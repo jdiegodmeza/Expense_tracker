@@ -133,6 +133,30 @@ En la primera pantalla toca **"Probar con datos de ejemplo"**, o en **Ajustes �
 
 > El service worker solo funciona con HTTPS (o `localhost`). Con `npm run dev` y el certificado de prueba la app se puede usar, pero no se instala ni funciona sin conexión: para eso usa una de las opciones de abajo.
 
+## Día de pago
+
+En el asistente y en *Ajustes › Día de pago* eliges cuándo te pagan:
+
+- **Último día hábil del mes** (por defecto).
+- **Un día fijo** (1–31). Si cae en fin de semana o feriado se toma el día hábil anterior; el 31 en un mes de 30 días es el 30.
+- **Quincenal:** el 15 y el último día hábil. Cada quincena es un periodo ("Dic 2026 · 1ª quincena").
+
+Un periodo mensual se nombra por el mes que financia el sueldo. Con día fijo, un pago antes del 15 financia ese mismo mes y desde el 15 el siguiente.
+
+## Recordatorios de pagos
+
+*Ajustes › Recordatorios* (solo en la app de Android): avisos en el celular **7 días antes, 3 días antes y el mismo día** de cada pago recurrente, a la hora que elijas (9:00 por defecto), y opcionalmente del pago de tus tarjetas de crédito. Los programa el propio celular (notificaciones locales): llegan con la app cerrada y sin internet, sin servidores. Se reprograman solos al cambiar un pago o marcarlo como pagado.
+
+En la versión web no es posible: el navegador no permite programar avisos a una hora si la app no está abierta (eso requeriría un servidor de notificaciones). Ahí la campana de Inicio avisa a 3 días.
+
+## Primeros pasos
+
+Al terminar el asistente, Inicio muestra una guía (registrar un gasto a mano, con foto, un ingreso, recordatorios y respaldo) que se marca sola a medida que la usas. Se oculta con la X y se vuelve a mostrar en *Ajustes › Mostrar primeros pasos*. El asistente también ofrece descargar el lector de fotos al empezar.
+
+## iPhone
+
+Funciona en Safari (y en Chrome, Firefox o Edge de iPhone, que usan el mismo motor de Safari). Para instalarla: **Compartir › Agregar a inicio**, *antes* de registrar datos, porque en iPhone la app instalada guarda sus datos aparte de Safari. Los recordatorios del celular y el APK son solo para Android.
+
 ## Versión de escritorio
 
 La misma app se adapta a pantallas grandes, sin instalar nada aparte:

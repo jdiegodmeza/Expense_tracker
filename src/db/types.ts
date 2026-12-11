@@ -1,4 +1,4 @@
-import type { PeriodMode } from '../domain/periods';
+import type { PaydayRule, PeriodMode } from '../domain/periods';
 
 // Todos los montos están en céntimos (enteros). Todas las fechas son "aaaa-mm-dd".
 
@@ -132,6 +132,16 @@ export interface Recurring {
   createdAt: number;
 }
 
+export interface ReminderSettings {
+  enabled: boolean;
+  /** Días de anticipación en que se avisa: 7, 3 y/o 0 (el mismo día). */
+  offsets: number[];
+  /** Hora del aviso, "HH:MM" (hora de Lima). */
+  time: string;
+  /** Incluir los pagos de tarjetas de crédito. */
+  cards: boolean;
+}
+
 export interface Settings {
   id: 'app';
   onboardingDone: boolean;
@@ -140,6 +150,12 @@ export interface Settings {
   creditAccountId?: string;  // Tarjeta de crédito => tarjeta por defecto
   salaryAccountId?: string;  // cuenta donde recibo el sueldo
   periodMode: PeriodMode;
+  /** Cómo se calcula el día de pago (por defecto: último día hábil). */
+  payday?: PaydayRule;
+  /** Mostrar en Inicio la guía de primeros pasos (se activa al terminar el asistente). */
+  showWelcome?: boolean;
+  /** Recordatorios de pagos recurrentes en el celular. */
+  reminders?: ReminderSettings;
   lastMethod: PaymentMethod;
   lastTransferAccountId?: string;
   lastBackupAt?: number;

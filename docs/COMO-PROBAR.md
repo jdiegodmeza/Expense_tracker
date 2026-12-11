@@ -252,3 +252,12 @@ Con los datos de ejemplo ya tienes la tarjeta **Visa BCP** (línea S/ 6,000, cie
 - [ ] **Tendencia:** "Por periodo" (6 o 12) y "Ritmo del periodo" (acumulado vs. el periodo anterior).
 - [ ] Comercios, métodos de pago, día de la semana, fijos vs. variables y la tarjeta de Bowling.
 - Nota: en Análisis las compras con tarjeta de crédito cuentan el día de la compra; en Inicio, cuando pagas la tarjeta.
+
+## Día de pago, primeros pasos y recordatorios
+
+- [ ] Al tocar **Empezar configuración** aparece la tarjeta **Registrar gastos con una foto**: "Descargar ahora" muestra el avance y luego "Lectura de fotos lista". Puedes seguir creando cuentas mientras descarga.
+- [ ] En el paso 3 elige **Último día hábil**, **Un día fijo** (prueba 25) o **Quincenal**: cambia "Tu próximo pago".
+- [ ] Con quincenal, Inicio muestra periodos como "Dic 2026 · 1ª quincena".
+- [ ] Al terminar, Inicio muestra **Primeros pasos**; cada paso se marca solo al hacerlo. La X la oculta; *Ajustes › Mostrar primeros pasos* la vuelve a mostrar.
+- [ ] **APK:** *Ajustes › Recordatorios* › activa los avisos (Android pide permiso) › **Enviar un aviso de prueba** debe llegar en 5 segundos aunque cierres la app. Con un pago recurrente que venza pronto, el contador muestra los avisos programados.
+- [ ] **Web:** *Ajustes › Recordatorios* explica que los avisos requieren la app de Android.

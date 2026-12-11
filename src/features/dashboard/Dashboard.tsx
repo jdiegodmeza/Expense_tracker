@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { WelcomeGuide } from '../../components/WelcomeGuide';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AdjustBalance } from '../../components/AdjustBalance';
@@ -14,7 +15,7 @@ import { CardSummary, dueLabel } from '../cards/CardPage';
 import { formatMoney } from '../../domain/money';
 import { goalProgress } from '../../domain/goals';
 import { upcoming } from '../../domain/recurring';
-import { lastPeriods } from '../../domain/periods';
+import { lastPeriods, periodCfg } from '../../domain/periods';
 import { todayISO } from '../../domain/dates';
 import { expenseByCategory, summarize } from '../../domain/summary';
 import {
@@ -51,9 +52,9 @@ export function Dashboard() {
   const byCat = useMemo(() => (txs && period ? expenseByCategory(txs, period, categoryMap, accountMap) : []), [txs, period, categoryMap, accountMap]);
   const history = useMemo(() => {
     if (!txs || !period || !settings || !hol) return [];
-    return lastPeriods(period, 6, settings.periodMode, hol).map((p) => {
+    return lastPeriods(period, 6, periodCfg(settings), hol).map((p) => {
       const s = summarize(txs, p, accountMap);
-      return { name: p.label.slice(0, 3), Ingresos: s.income / 100, Gastos: s.expense / 100 };
+      return { name: p.short, Ingresos: s.income / 100, Gastos: s.expense / 100 };
     });
   }, [txs, period, settings, hol, accountMap]);
 
@@ -82,6 +83,7 @@ export function Dashboard() {
   return (
     <div className="page wide">
       <PageHeader title="Inicio" right={<NotificationBell />} />
+      {settings?.showWelcome && <WelcomeGuide settings={settings} />}
 
       {/* Saldos: disponible destacado, el resto en una línea; las cuentas se despliegan */}
       <section className="card balance-hero span-all">

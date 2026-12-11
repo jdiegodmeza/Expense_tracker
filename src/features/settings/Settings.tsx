@@ -1,4 +1,4 @@
-import { CalendarDays, HardDriveDownload, Landmark, Lock, Repeat, Smartphone, Tags } from 'lucide-react';
+import { BellRing, CalendarDays, HardDriveDownload, Landmark, Lock, Repeat, Smartphone, Tags } from 'lucide-react';
 import { Ico } from '../../components/Icon';
 import { useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { getTheme, setTheme, type ThemeChoice } from '../../theme/theme';
 import { db, wipeAll } from '../../db/db';
 import { loadSampleData } from '../../db/sample';
 import type { PeriodMode } from '../../domain/periods';
-import { useAccounts, useSettings } from '../../hooks';
+import { useAccounts, useHolidaySet, useSettings } from '../../hooks';
 import { AccountSelect } from '../onboarding/Onboarding';
 import { AccountsSettings } from './AccountsSettings';
 import { AppSettings } from './AppSettings';
@@ -15,6 +15,8 @@ import { BackupSettings } from './BackupSettings';
 import { CategoriesSettings } from './CategoriesSettings';
 import { HolidaysSettings } from './HolidaysSettings';
 import { PinSettings } from './PinSettings';
+import { RemindersSettings } from './RemindersSettings';
+import { PaydayPicker } from '../../components/PaydayPicker';
 
 export function SettingsRoutes() {
   return (
@@ -26,15 +28,17 @@ export function SettingsRoutes() {
       <Route path="respaldo" element={<BackupSettings />} />
       <Route path="pin" element={<PinSettings />} />
       <Route path="app" element={<AppSettings />} />
+      <Route path="recordatorios" element={<RemindersSettings />} />
     </Routes>
   );
 }
 
 function SettingsHome() {
   const settings = useSettings();
+  const hol = useHolidaySet();
   const [theme, setThemeState] = useState<ThemeChoice>(getTheme);
   const accounts = useAccounts();
-  if (!settings || !accounts) return null;
+  if (!settings || !accounts || !hol) return null;
   const nonCash = accounts.filter((a) => a.kind !== 'efectivo' && a.kind !== 'credito');
   const creditCards = accounts.filter((a) => a.kind === 'credito');
 
@@ -46,6 +50,7 @@ function SettingsHome() {
         <Link to="categorias"><span><Ico as={Tags} /> Categorías</span> <span>›</span></Link>
         <Link to="feriados"><span><Ico as={CalendarDays} /> Feriados</span> <span>›</span></Link>
         <Link to="/pagos"><span><Ico as={Repeat} /> Pagos recurrentes</span> <span>›</span></Link>
+        <Link to="recordatorios"><span><Ico as={BellRing} /> Recordatorios</span> <span>{settings.reminders?.enabled ? 'Activados ›' : '›'}</span></Link>
         <Link to="respaldo"><span><Ico as={HardDriveDownload} /> Respaldo y exportación</span> <span>›</span></Link>
         <Link to="app"><span><Ico as={Smartphone} /> App: instalar y sin conexión</span> <span>›</span></Link>
         <Link to="pin"><span><Ico as={Lock} /> PIN de bloqueo</span> <span>{settings.pinHash ? 'Activado ›' : '›'}</span></Link>
@@ -80,6 +85,11 @@ function SettingsHome() {
       </section>
 
       <section className="card form">
+        <h3>Día de pago</h3>
+        <PaydayPicker settings={settings} hol={hol} />
+      </section>
+
+      <section className="card form">
         <h3>Vista de periodos</h3>
         <Segmented<PeriodMode> value={settings.periodMode} onChange={(v) => db.settings.update('app', { periodMode: v })} options={[
           { value: 'pago', label: 'Periodo de pago' },
@@ -87,7 +97,7 @@ function SettingsHome() {
         ]} />
         <p className="muted small">
           {settings.periodMode === 'pago'
-            ? 'Del último día hábil de un mes al día anterior del último día hábil del mes siguiente. Se nombra por el mes que financia.'
+            ? 'De un día de pago al día anterior del siguiente (según tu día de pago).'
             : 'Del 1 al último día de cada mes.'}
         </p>
       </section>
@@ -103,6 +113,11 @@ function SettingsHome() {
             && confirm('¿Seguro? Esta es la última confirmación.')) await wipeAll();
         }}>Borrar todos los datos</button>
         </div>
+        {!settings.showWelcome && (
+          <button className="link" onClick={() => { void db.settings.update('app', { showWelcome: true }); window.location.hash = '#/'; }}>
+            Mostrar primeros pasos
+          </button>
+        )}
       </section>
       <p className="muted small center">Mis Finanzas · tus datos se guardan solo en este dispositivo.</p>
     </div>

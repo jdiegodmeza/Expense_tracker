@@ -4,8 +4,8 @@ import { PageHeader } from '../../components/ui';
 import { db } from '../../db/db';
 import { formatDayHeader, todayISO } from '../../domain/dates';
 import { defaultHolidays } from '../../domain/holidays';
-import { lastBusinessDay } from '../../domain/periods';
-import { useHolidaySet } from '../../hooks';
+import { DEFAULT_PAYDAY, paydayRuleLabel, paydaysIn } from '../../domain/periods';
+import { useHolidaySet, useSettings } from '../../hooks';
 import { BackLink } from './BackLink';
 
 /** Ajustes > Feriados: lista editable usada para calcular el último día hábil. */
@@ -13,6 +13,7 @@ export function HolidaysSettings() {
   const [year, setYear] = useState(Number(todayISO().slice(0, 4)));
   const list = useLiveQuery(() => db.holidays.where('date').between(`${year}-01-01`, `${year}-12-31`, true, true).toArray(), [year]);
   const hol = useHolidaySet();
+  const settings = useSettings();
   const [date, setDate] = useState('');
   const [name, setName] = useState('');
   if (!list || !hol) return null;
@@ -28,7 +29,8 @@ export function HolidaysSettings() {
     for (const h of defaultHolidays(year)) await db.holidays.put({ ...h, source: 'auto', disabled: false });
   };
 
-  const paydays = Array.from({ length: 12 }, (_, i) => lastBusinessDay(year, i + 1, hol));
+  const rule = settings?.payday ?? DEFAULT_PAYDAY;
+  const paydays = Array.from({ length: 12 }, (_, i) => paydaysIn(year, i + 1, rule, hol)).flat();
 
   return (
     <div className="page">
@@ -40,7 +42,7 @@ export function HolidaysSettings() {
           <button className="icon-btn" onClick={() => setYear(year + 1)}>›</button>
         </div>
       } />
-      <p className="muted small">Se usan para calcular tu día de pago (último día hábil). Agrega aquí los días no laborables que decrete el gobierno.</p>
+      <p className="muted small">Se usan para calcular tu día de pago: si cae en feriado, se toma el día hábil anterior. Agrega aquí los días no laborables que decrete el gobierno.</p>
 
       <div className="card form">
         <div className="row2">
@@ -71,6 +73,7 @@ export function HolidaysSettings() {
 
       <section className="card">
         <h3>Días de pago {year}</h3>
+        <p className="muted small">{paydayRuleLabel(rule)}. Cámbialo en Ajustes › Día de pago.</p>
         <ul className="paydays">
           {paydays.map((d) => <li key={d}>{formatDayHeader(d)}</li>)}
         </ul>
