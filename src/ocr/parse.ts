@@ -13,7 +13,8 @@ export interface OcrResult {
   counterparty?: string;
   method?: PaymentMethod;
   type?: 'gasto' | 'ingreso';
-  kind?: 'yape' | 'transferencia' | 'voucher' | 'boleta'; // tipo de comprobante detectado
+  kind?: 'yape' | 'transferencia' | 'voucher' | 'boleta' | 'movimiento'; // tipo de comprobante detectado
+  note?: string; // mensaje escrito en el yapeo (p. ej. "menú jueves")
   warning?: string;     // algo que el usuario debe revisar (ej. voucher de anulación)
 }
 
@@ -129,6 +130,8 @@ export function detectTime(text: string): string | undefined {
   // suele aparecer antes que la de la operación. Se prefiere una hora con a. m./p. m.
   const re = /\b(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h)?/gi;
   const firstLineEnd = text.trimStart().indexOf('\n');
+  // Barra de estado de una captura: la primera línea empieza con la hora ("11:24 ...").
+  const statusBar = /^\s*\d{1,2}:\d{2}(?!\s*(?:a\.?\s?m|p\.?\s?m))/i.test(text) && firstLineEnd > 0;
   const offset = text.length - text.trimStart().length;
   const found: { h: number; min: number; ampm?: string; firstLine: boolean }[] = [];
   for (const m of text.matchAll(re)) {
@@ -137,7 +140,9 @@ export function detectTime(text: string): string | undefined {
     found.push({ h, min, ampm: m[3]?.toLowerCase().replace(/[\s.]/g, ''), firstLine: firstLineEnd >= 0 && (m.index ?? 0) - offset < firstLineEnd });
   }
   if (found.length === 0) return undefined;
-  const pick = found.find((f) => f.ampm === 'am' || f.ampm === 'pm') ?? found.find((f) => !f.firstLine) ?? found[0];
+  const usable = statusBar ? found.filter((f) => !f.firstLine) : found;
+  const pick = usable.find((f) => f.ampm === 'am' || f.ampm === 'pm') ?? usable.find((f) => !f.firstLine) ?? usable[0];
+  if (!pick) return undefined;
   let h = pick.h;
   if (pick.ampm === 'pm' && h < 12) h += 12;
   if (pick.ampm === 'am' && h === 12) h = 0;
@@ -145,7 +150,7 @@ export function detectTime(text: string): string | undefined {
 }
 
 const NAME_KEYWORDS = /^(?:para|destino|destinatario|beneficiario|nombre\s+del\s+(?:destinatario|beneficiario)|enviado\s+a|yapeaste\s+a|pagaste\s+a|pagado\s+a|comercio|establecimiento|raz[oó]n\s+social|cliente\s+destino)\b\s*[:\-]?\s*(.*)$/i;
-const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@|niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|^\W*(?:visa|mastercard|amex|diners)\b|d[eé]bito|cr[eé]dito|terminal|autorizaci|^\W*(?:venta|compra|anulaci[oó]n|devoluci[oó]n|duplicado|cliente|comercio)\W*$|lima\s*$|^\W*(?:san|santiago)\s+\w+\s*-\s*lima|\b\d+\s*(?:un|und|unid|uds?)\b|\bx\s*\d+[.,]\d{2}|cajer[oa]|mesa\s*:|sucursal|productos|descargar|compartir|titular)/i;
+const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@|niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|^\W*(?:visa|mastercard|amex|diners)\b|d[eé]bito|cr[eé]dito|terminal|autorizaci|^\W*(?:venta|compra|anulaci[oó]n|devoluci[oó]n|duplicado|cliente|comercio)\W*$|lima\s*$|^\W*(?:san|santiago)\s+\w+\s*-\s*lima|\b\d+\s*(?:un|und|unid|uds?)\b|\bx\s*\d+[.,]\d{2}|cajer[oa]|mesa\s*:|sucursal|productos|descargar|compartir|titular|detalle\s+de\s+movimiento|monto\s+enviado|\b(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b.*\d{4}|\b(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|se[pt]tiembre|octubre|noviembre|diciembre)\b.*\d{4})/i;
 
 function looksLikeName(line: string): boolean {
   const letters = (line.match(/[a-záéíóúñ]/gi) ?? []).length;
@@ -158,7 +163,8 @@ function looksLikeName(line: string): boolean {
 const LEGAL_SUFFIX = /\s+(?:S\.?\s?A\.?\s?C\.?|S\.?\s?A\.?\s?A\.?|S\.?\s?A\.?|E\.?\s?I\.?\s?R\.?\s?L\.?|S\.?\s?R\.?\s?L\.?|SU|SAG)\s*$/i;
 
 function clean(name: string): string {
-  const base = name.replace(/[*•|_~"“”]/g, ' ').replace(/\s+/g, ' ').trim();
+  // Prefijo de la pasarela en compras con tarjeta: "IZI*CABINA LIMA SA", "DLC*UBER RIDES".
+  const base = name.replace(/^\s*[A-Z0-9]{2,6}\s?\*\s?(?=\S)/, '').replace(/[*•|_~"“”]/g, ' ').replace(/\s+/g, ' ').trim();
   // Quita "S.A.C." y similares si queda un nombre de al menos 2 palabras.
   const noSuffix = base.replace(LEGAL_SUFFIX, '');
   return (noSuffix.split(' ').length >= 2 ? noSuffix : base)
@@ -169,6 +175,11 @@ function clean(name: string): string {
 }
 
 export function detectCounterparty(lines: string[]): string | undefined {
+  // 0a) Detalle de movimiento en la app del banco: el comercio va justo antes de "Monto enviado".
+  const sentLine = lines.findIndex((l) => /^\W*monto\s+(?:enviado|pagado|cargado)\b/i.test(l));
+  if (sentLine > 0) {
+    for (let i = sentLine - 1; i >= Math.max(0, sentLine - 3); i--) if (looksLikeName(lines[i])) return clean(lines[i]);
+  }
   // 0) Yape: el nombre va después de "¡Yapeaste!" / "¡Te yapearon!" y del monto
   //    (el OCR a veces no lee el "S/", así que el monto puede venir solo como "6.65").
   const yapeLine = lines.findIndex((l) => /yapeaste|te\s+yape(?:aron|ó)/i.test(l));
@@ -200,6 +211,18 @@ export function detectCounterparty(lines: string[]): string | undefined {
   return undefined;
 }
 
+/** Mensaje del yapeo: la línea entre la fecha y "Código de seguridad" / "Datos de la transacción". */
+export function detectYapeNote(lines: string[]): string | undefined {
+  const dateLine = lines.findIndex((l) => /\b\d{1,2}\s+[a-z]{3,}\.?\s+\d{4}\b/i.test(l) && /yape|p\.?\s?m|a\.?\s?m|\d{1,2}:\d{2}/i.test(l));
+  if (dateLine < 0) return undefined;
+  for (const l of lines.slice(dateLine + 1, dateLine + 3)) {
+    if (/c[oó]digo\s+de\s+seguridad|datos\s+de\s+la|nro\.?|destino/i.test(l)) return undefined;
+    const t = l.replace(/^[^a-záéíóúñ0-9]+/i, '').trim();
+    if ((t.match(/[a-záéíóúñ]/gi) ?? []).length >= 3 && t.length <= 60) return t;
+  }
+  return undefined;
+}
+
 export function parseOcrText(text: string, today = todayISO()): OcrResult {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const lower = text.toLowerCase();
@@ -223,6 +246,12 @@ export function parseOcrText(text: string, today = todayISO()): OcrResult {
   } else if (/\byape/i.test(lower)) { r.method = 'yape'; r.kind = 'yape'; }
   else if (bankApp || /transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) { r.method = 'transferencia'; r.kind = 'transferencia'; }
   else if (/tarjeta|d[eé]bito/i.test(lower)) r.method = 'debito';
+  // Detalle de un consumo con tarjeta en la app del banco ("IZI*COMERCIO", "Monto enviado").
+  if (!r.kind && /detalle\s+de\s+movimiento/i.test(lower) && /monto\s+(?:enviado|pagado|cargado)/i.test(lower)) {
+    r.kind = 'movimiento';
+    r.method = /cr[eé]dito/i.test(lower) ? 'credito' : 'debito';
+  }
+  if (r.kind === 'yape') r.note = detectYapeNote(lines);
   if (!r.kind && /boleta|factura|ticket|ruc/i.test(lower)) r.kind = 'boleta';
   r.type = /te\s+yape(?:aron|ó)|recibiste|abono\s+recibido|dep[oó]sito\s+recibido|devoluci[oó]n|extorno|reembolso/i.test(lower) ? 'ingreso' : 'gasto';
   return r;
