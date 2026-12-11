@@ -125,19 +125,27 @@ export function detectDate(text: string, today = todayISO()): string | undefined
 }
 
 export function detectTime(text: string): string | undefined {
-  const m = text.match(/\b(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h)?/i);
-  if (!m) return undefined;
-  let h = +m[1];
-  const min = +m[2];
-  if (h > 23 || min > 59) return undefined;
-  const ampm = m[3]?.toLowerCase().replace(/[\s.]/g, '');
-  if (ampm === 'pm' && h < 12) h += 12;
-  if (ampm === 'am' && h === 12) h = 0;
-  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+  // Se revisan todas las horas: la de la barra de estado del celular (primera línea, sin a. m./p. m.)
+  // suele aparecer antes que la de la operación. Se prefiere una hora con a. m./p. m.
+  const re = /\b(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h)?/gi;
+  const firstLineEnd = text.trimStart().indexOf('\n');
+  const offset = text.length - text.trimStart().length;
+  const found: { h: number; min: number; ampm?: string; firstLine: boolean }[] = [];
+  for (const m of text.matchAll(re)) {
+    const h = +m[1], min = +m[2];
+    if (h > 23 || min > 59) continue;
+    found.push({ h, min, ampm: m[3]?.toLowerCase().replace(/[\s.]/g, ''), firstLine: firstLineEnd >= 0 && (m.index ?? 0) - offset < firstLineEnd });
+  }
+  if (found.length === 0) return undefined;
+  const pick = found.find((f) => f.ampm === 'am' || f.ampm === 'pm') ?? found.find((f) => !f.firstLine) ?? found[0];
+  let h = pick.h;
+  if (pick.ampm === 'pm' && h < 12) h += 12;
+  if (pick.ampm === 'am' && h === 12) h = 0;
+  return `${String(h).padStart(2, '0')}:${String(pick.min).padStart(2, '0')}`;
 }
 
-const NAME_KEYWORDS = /^(?:para|destino|destinatario|beneficiario|nombre\s+del\s+(?:destinatario|beneficiario)|enviado\s+a|yapeaste\s+a|pagaste\s+a|comercio|establecimiento|raz[oó]n\s+social|cliente\s+destino)\b\s*[:\-]?\s*(.*)$/i;
-const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@|niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|^\W*(?:visa|mastercard|amex|diners)\b|d[eé]bito|cr[eé]dito|terminal|autorizaci|^\W*(?:venta|compra|anulaci[oó]n|devoluci[oó]n|duplicado|cliente|comercio)\W*$|lima\s*$|^\W*(?:san|santiago)\s+\w+\s*-\s*lima|\b\d+\s*(?:un|und|unid|uds?)\b|\bx\s*\d+[.,]\d{2}|cajer[oa]|mesa\s*:|sucursal|productos)/i;
+const NAME_KEYWORDS = /^(?:para|destino|destinatario|beneficiario|nombre\s+del\s+(?:destinatario|beneficiario)|enviado\s+a|yapeaste\s+a|pagaste\s+a|pagado\s+a|comercio|establecimiento|raz[oó]n\s+social|cliente\s+destino)\b\s*[:\-]?\s*(.*)$/i;
+const NOT_A_NAME = /(boleta|factura|ruc|r\.u\.c|constancia|operaci[oó]n|exitos|yapeaste|te\s+yape|^\W*yape\W*$|plin|transferencia|fecha|hora|total|monto|importe|n[º°o]\.?\s*\d|c[oó]digo|celular|cuenta|interbank|bcp|bbva|scotiabank|comprobante|electr[oó]nica|direcci[oó]n|av\.|jr\.|calle|tel[eé]fono|www|\.com|@|niubiz|visanet|izipay|culqi|vendem[aá]s|openpay|^\W*(?:visa|mastercard|amex|diners)\b|d[eé]bito|cr[eé]dito|terminal|autorizaci|^\W*(?:venta|compra|anulaci[oó]n|devoluci[oó]n|duplicado|cliente|comercio)\W*$|lima\s*$|^\W*(?:san|santiago)\s+\w+\s*-\s*lima|\b\d+\s*(?:un|und|unid|uds?)\b|\bx\s*\d+[.,]\d{2}|cajer[oa]|mesa\s*:|sucursal|productos|descargar|compartir|titular)/i;
 
 function looksLikeName(line: string): boolean {
   const letters = (line.match(/[a-záéíóúñ]/gi) ?? []).length;
@@ -161,6 +169,15 @@ function clean(name: string): string {
 }
 
 export function detectCounterparty(lines: string[]): string | undefined {
+  // 0) Yape: el nombre va después de "¡Yapeaste!" / "¡Te yapearon!" y del monto
+  //    (el OCR a veces no lee el "S/", así que el monto puede venir solo como "6.65").
+  const yapeLine = lines.findIndex((l) => /yapeaste|te\s+yape(?:aron|ó)/i.test(l));
+  if (yapeLine >= 0) {
+    for (const l of lines.slice(yapeLine + 1, yapeLine + 4)) {
+      if (/^[^a-záéíóúñ]*\d[\d.,]*\s*$/i.test(l)) continue; // línea del monto
+      if (looksLikeName(l)) return clean(l);
+    }
+  }
   // En boletas y facturas el comercio está en la cabecera; la regla de Yape (nombre bajo el monto)
   // tomaría un producto de la lista, así que no se usa.
   const isReceipt = lines.some((l) => /boleta|factura|\bruc\b|r\.u\.c|op\.?\s*gravad/i.test(l));
@@ -194,7 +211,8 @@ export function parseOcrText(text: string, today = todayISO()): OcrResult {
   };
   // Las constancias de transferencia también traen "Referencia:"; por eso las pistas genéricas
   // solo cuentan si el texto no parece Yape ni transferencia.
-  const looksLikeTransfer = /\byape|transferencia|transferiste/i.test(lower);
+  const bankApp = /pago\s+de\s+servicio|pagado\s+a|pago\s+exitoso|operaci[oó]n\s+exitosa/i.test(lower);
+  const looksLikeTransfer = bankApp || /\byape|transferencia|transferiste/i.test(lower);
   const isVoucher = POS_BRANDS.test(text) || (POS_HINTS.test(text) && !looksLikeTransfer);
   if (isVoucher) {
     r.kind = 'voucher';
@@ -203,7 +221,7 @@ export function parseOcrText(text: string, today = todayISO()): OcrResult {
     // Voucher de tarjeta de crédito: se registra en la tarjeta (cuenta cuando la pagues).
     if (/cr[eé]dito/i.test(lower) && !/d[eé]bito/i.test(lower)) r.method = 'credito';
   } else if (/\byape/i.test(lower)) { r.method = 'yape'; r.kind = 'yape'; }
-  else if (/transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) { r.method = 'transferencia'; r.kind = 'transferencia'; }
+  else if (bankApp || /transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) { r.method = 'transferencia'; r.kind = 'transferencia'; }
   else if (/tarjeta|d[eé]bito/i.test(lower)) r.method = 'debito';
   if (!r.kind && /boleta|factura|ticket|ruc/i.test(lower)) r.kind = 'boleta';
   r.type = /te\s+yape(?:aron|ó)|recibiste|abono\s+recibido|dep[oó]sito\s+recibido|devoluci[oó]n|extorno|reembolso/i.test(lower) ? 'ingreso' : 'gasto';
