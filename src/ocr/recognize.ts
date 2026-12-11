@@ -76,7 +76,11 @@ export interface ReceiptReading {
   text: string;
   confidence: number; // 0–100, confianza media de Tesseract
   pass: number; // qué intento dio la mejor lectura (1 o 2)
+  rotation: Rotation; // giro con el que se leyó (puede venir de la detección automática)
+  autoRotated: boolean; // true si la app giró la imagen sola
 }
+
+export type Rotation = 0 | 90 | 180 | 270;
 
 /** Puntaje de una lectura: cuántos datos útiles encontró, y la confianza como desempate. */
 export function scoreReading(r: OcrResult, confidence: number): number {
@@ -95,14 +99,44 @@ export const LOW_CONFIDENCE = 60;
  */
 export async function readReceipt(
   file: Blob,
-  opts: Pick<PreprocessOptions, 'rotate'>,
+  opts: { rotate?: Rotation; autoRotate?: boolean },
   onProgress?: (progress: number, label: string) => void,
 ): Promise<ReceiptReading> {
+  const rotate = opts.rotate ?? 0;
+  const first = await readAt(file, rotate, onProgress);
+  const weak = !first.parsed.amount || first.confidence < LOW_CONFIDENCE;
+  if (!opts.autoRotate || !weak) return { ...first, rotation: rotate, autoRotated: false };
+
+  // La lectura salió mal: quizá la foto está de costado o de cabeza (pasa con fotos sin dato de
+  // orientación). Se prueba rápido cada giro con una versión chica de la imagen.
+  const probes: { rot: Rotation; conf: number }[] = [];
+  for (const rot of ([90, 270, 180] as Rotation[]).map((d) => ((rotate + d) % 360) as Rotation)) {
+    onProgress?.(0, 'Probando la orientación de la imagen…');
+    const canvas = await preprocessImage(file, { rotate: rot, maxSide: 1600 });
+    const { confidence } = await recognizeText(canvas, undefined, PSM.AUTO);
+    canvas.width = canvas.height = 0;
+    probes.push({ rot, conf: confidence });
+    if (confidence >= 75) break; // ya encontramos una orientación claramente buena
+  }
+  const bestProbe = probes.reduce((a, b) => (b.conf > a.conf ? b : a));
+  if (bestProbe.conf < first.confidence + 10) return { ...first, rotation: rotate, autoRotated: false };
+  const turned = await readAt(file, bestProbe.rot, (p, l) => onProgress?.(p, 'Imagen girada. ' + l));
+  return scoreReading(turned.parsed, turned.confidence) > scoreReading(first.parsed, first.confidence)
+    ? { ...turned, rotation: bestProbe.rot, autoRotated: true }
+    : { ...first, rotation: rotate, autoRotated: false };
+}
+
+async function readAt(
+  file: Blob,
+  rotate: Rotation,
+  onProgress?: (progress: number, label: string) => void,
+): Promise<Omit<ReceiptReading, 'rotation' | 'autoRotated'>> {
+  const opts: PreprocessOptions = { rotate };
   const attempts: { opts: PreprocessOptions; psm: PSM; label: string }[] = [
     { opts: { ...opts }, psm: PSM.AUTO, label: '' },
     { opts: { ...opts, binarize: true }, psm: PSM.SINGLE_BLOCK, label: 'Segundo intento (blanco y negro)… ' },
   ];
-  let best: ReceiptReading | null = null;
+  let best: Omit<ReceiptReading, 'rotation' | 'autoRotated'> | null = null;
   for (let i = 0; i < attempts.length; i++) {
     const a = attempts[i];
     const canvas = await preprocessImage(file, a.opts);
