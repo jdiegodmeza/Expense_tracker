@@ -167,6 +167,16 @@ La misma app se adapta a pantallas grandes, sin instalar nada aparte:
 
 **Importante:** cada navegador guarda sus propios datos. Lo que registres en la computadora no aparece en el celular, ni al revés. Para pasar datos de uno a otro usa *Ajustes › Respaldo* (descargar en uno, restaurar en el otro). Esto aplica también si la sirves desde tu servidor Proxmox: el servidor solo entrega la app; los datos siguen en cada dispositivo.
 
+## Ícono de la app
+
+El ícono (billetera con una moneda "S/") se genera con un script, para web y Android a la vez:
+
+```bash
+node scripts/icon/generate.cjs
+```
+
+Escribe `public/favicon.svg`, los PNG de `public/icons/`, los íconos `mipmap-*` de Android y las pantallas de inicio (`splash.png`). Necesita Playwright con Chromium. Para cambiar el diseño, edita el SVG dentro de `scripts/icon/generate.cjs`. El trazo de "S/" sale de la fuente Inter con `scripts/icon/glyphs.py` (requiere `fonttools`) y queda guardado en `glyph.json`.
+
 ## Despliegue
 
 Tus datos **nunca** se suben: lo que se publica es solo el código. Cada dirección (GitHub Pages, tu servidor, `localhost`) guarda sus propios datos; para pasar de una a otra usa **Respaldo › Descargar** y luego **Restaurar**.
