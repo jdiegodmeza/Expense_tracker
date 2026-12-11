@@ -1,4 +1,6 @@
 import { CATEGORY_ICONS, CatIcon } from '../../components/Icon';
+import { editBudget } from '../analytics/CategoryDetail';
+import { formatMoney } from '../../domain/money';
 import { useState } from 'react';
 import { PageHeader, Segmented, Sheet } from '../../components/ui';
 import { db, newId } from '../../db/db';
@@ -46,7 +48,7 @@ export function CategoriesSettings() {
         {mains.map((c) => (
           <li key={c.id} className={`col ${c.archived ? 'archived' : ''}`}>
             <div className="row clickable" onClick={() => setOpen(open === c.id ? null : c.id)}>
-              <span className="grow inline-ico cat-row"><CatIcon icon={c.icon} size={16} /> <strong>{c.name}</strong>{c.archived && <span className="tag gray">Archivada</span>}</span>
+              <span className="grow inline-ico cat-row"><CatIcon icon={c.icon} size={16} /> <strong>{c.name}</strong>{c.budget ? <span className="tag">Tope {formatMoney(c.budget)}</span> : null}{c.archived && <span className="tag gray">Archivada</span>}</span>
               <small className="muted">{subsOf(c.id).length} sub {open === c.id ? '▾' : '▸'}</small>
             </div>
             {open === c.id && (
@@ -54,6 +56,7 @@ export function CategoriesSettings() {
                 <div className="row-actions">
                   <button className="link small" onClick={() => rename(c)}>Renombrar</button>
                   <button className="link small" onClick={() => setPicking(c)}>Cambiar ícono</button>
+                  {c.kind === 'gasto' && <button className="link small" onClick={() => editBudget(c.id, c.name, c.budget)}>{c.budget ? 'Cambiar tope' : 'Poner tope'}</button>}
                   <button className="link small" onClick={() => toggleArchive(c)}>{c.archived ? 'Desarchivar' : 'Archivar'}</button>
                   <button className="link small" onClick={() => add(c.id)}>+ Subcategoría</button>
                 </div>

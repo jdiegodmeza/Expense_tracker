@@ -1,4 +1,4 @@
-import { AlarmClock, Bell, CircleCheck, CreditCard, HardDriveDownload, type LucideIcon } from 'lucide-react';
+import { Target, AlarmClock, Bell, CircleCheck, CreditCard, HardDriveDownload, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { needsBackupReminder } from '../backup/backup';
@@ -6,7 +6,9 @@ import { cardStatus } from '../domain/credit';
 import { todayISO } from '../domain/dates';
 import { formatMoney } from '../domain/money';
 import { upcoming } from '../domain/recurring';
-import { useAccounts, useRecurring, useSettings, useTransactions } from '../hooks';
+import { useAccounts, useCategories, useHolidaySet, useRecurring, useSettings, useTransactions } from '../hooks';
+import { budgetStatus, spendIn } from '../domain/analytics';
+import { periodOf } from '../domain/periods';
 import { dueLabel } from '../features/cards/CardPage';
 
 export interface Alert {
@@ -23,6 +25,8 @@ export function useAlerts(): Alert[] {
   const txs = useTransactions();
   const settings = useSettings();
   const recurring = useRecurring();
+  const categories = useCategories();
+  const hol = useHolidaySet();
   return useMemo(() => {
     const list: Alert[] = [];
     const today = todayISO();
@@ -49,8 +53,20 @@ export function useAlerts(): Alert[] {
         text: `${x.r.name} (${formatMoney(x.r.amount)}): ${x.info.label.toLowerCase()}.`,
       });
     }
+    // Presupuestos del periodo en curso: aviso desde el 80% del tope.
+    if (txs && categories && settings && hol) {
+      const cur = spendIn(txs, periodOf(today, settings.periodMode, hol));
+      for (const b of budgetStatus(cur, categories).filter((b) => b.level !== 'ok')) {
+        list.push({
+          id: `budget-${b.id}`, icon: Target, to: `/analisis/categoria/${b.id}`, tone: b.level === 'over' ? 'danger' : 'warn',
+          text: b.level === 'over'
+            ? `${b.name}: pasaste tu tope (${formatMoney(b.spent)} de ${formatMoney(b.budget)}).`
+            : `${b.name}: llevas el ${b.pct}% de tu tope (${formatMoney(b.spent)} de ${formatMoney(b.budget)}).`,
+        });
+      }
+    }
     return list;
-  }, [accounts, txs, settings, recurring]);
+  }, [accounts, txs, settings, recurring, categories, hol]);
 }
 
 /** Campana con contador en la esquina superior derecha; al tocarla muestra los avisos. */
