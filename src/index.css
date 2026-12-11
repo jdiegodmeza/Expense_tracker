@@ -378,3 +378,60 @@ a.btn { text-decoration: none; text-align: center; }
 .seg.s1, .dot.s1 { background: var(--series-1); }
 .seg.s2, .dot.s2 { background: var(--series-2); }
 .stat-grid.two { margin-top: 4px; padding-top: 0; border-top: none; margin-bottom: 6px; }
+
+/* ================= Escritorio =================
+   ≥ 900px: la barra inferior pasa a menú lateral y las ventanas se centran.
+   ≥ 1180px: las páginas "wide" acomodan sus tarjetas en dos columnas. */
+.nav-brand, .bottom-nav a.desk { display: none; }
+.link-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
+.row-actions .btn { margin: 0; }
+
+@media (min-width: 900px) {
+  :root { --side-w: 236px; }
+  .app { padding: 16px 24px 32px calc(var(--side-w) + 24px); }
+  .page { padding: 8px 0; }
+  .page.medium { max-width: 880px; }
+  .page.wide { max-width: 1240px; }
+
+  .bottom-nav {
+    top: 0; bottom: 0; right: auto; width: var(--side-w); height: auto; padding: 18px 12px;
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px;
+    border-top: none; border-right: 1px solid var(--border);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; padding: 4px 12px 18px; color: var(--text); }
+  .nav-brand svg { color: var(--primary); }
+  .bottom-nav a, .bottom-nav a.desk {
+    flex: 0 0 auto; display: flex; flex-direction: row; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px; font-size: .95rem; font-weight: 500;
+  }
+  .bottom-nav a:hover { background: var(--bg); color: var(--text); }
+  .bottom-nav a.active { background: var(--primary-soft, var(--bg)); color: var(--primary); }
+  /* "Registrar" va primero, como botón destacado */
+  .bottom-nav a.main { order: -1; background: var(--primary); color: var(--on-primary); margin-bottom: 12px; justify-content: center; font-weight: 600; }
+  .bottom-nav a.main:hover { background: var(--primary); color: var(--on-primary); filter: brightness(1.08); }
+  .bottom-nav a.main .nav-icon { width: auto; height: auto; margin: 0; background: none; box-shadow: none; color: inherit; }
+  .bottom-nav a.main .nav-icon svg { width: 20px; height: 20px; }
+  .nav-brand { order: -2; }
+
+  /* Ventanas: centradas, no hoja inferior */
+  .sheet-backdrop { align-items: center; }
+  .sheet { max-width: 560px; border-radius: 16px; padding: 20px; max-height: 86dvh; }
+
+  /* Filas tocables: realce al pasar el mouse */
+  .clickable:hover, button.hbar:hover { background: var(--bg); }
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .card-grid > .card { margin: 0; }
+  /* En el menú lateral "Movimientos" tiene su propio ítem: no marcar también "Gastos". */
+  .bottom-nav a.active.also { background: none; color: var(--muted); font-weight: 500; }
+  .page.wide > .card { margin: 0 0 12px; }
+  .page.wide > .span-all .stat-grid:not(.two) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1180px) {
+  .page.wide { columns: 2; column-gap: 16px; }
+  .page.wide > * { break-inside: avoid; }
+  .page.wide > .page-header, .page.wide > .gastos-tabs, .page.wide > .span-all,
+  .page.wide > .back-link, .page.wide > a:first-child { column-span: all; }
+  .page.wide > .card { display: inline-block; width: 100%; box-sizing: border-box; }
+  .page.wide > .span-all { display: block; }
+}

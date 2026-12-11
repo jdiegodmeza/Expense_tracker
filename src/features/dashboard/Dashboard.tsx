@@ -80,11 +80,11 @@ export function Dashboard() {
   const topCats = showAllCats ? slices : slices.slice(0, 4);
 
   return (
-    <div className="page">
+    <div className="page wide">
       <PageHeader title="Inicio" right={<NotificationBell />} />
 
       {/* Saldos: disponible destacado, el resto en una línea; las cuentas se despliegan */}
-      <section className="card balance-hero">
+      <section className="card balance-hero span-all">
         <small className="muted">Disponible</small>
         <Money cents={totals.available} className="hero-amount" />
         <div className="hero-row">
@@ -186,12 +186,14 @@ export function Dashboard() {
                 </li>
               ))}
             </ul>
-            <Link to="/analisis" className="small">Ver análisis de gastos</Link>
-            {slices.length > 4 && (
-              <button className="link small" onClick={() => setShowAllCats((v) => !v)}>
-                {showAllCats ? 'Ver menos' : 'Ver todas'}
-              </button>
-            )}
+            <div className="link-row">
+              <Link to="/analisis" className="small">Ver análisis de gastos</Link>
+              {slices.length > 4 && (
+                <button className="link small" onClick={() => setShowAllCats((v) => !v)}>
+                  {showAllCats ? 'Ver menos' : 'Ver todas'}
+                </button>
+              )}
+            </div>
           </div>
         )) : (
           <div style={{ width: '100%', height: 200 }}>
