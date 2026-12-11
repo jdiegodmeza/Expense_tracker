@@ -257,3 +257,73 @@ Ir al inicio`, '2026-12-11');
     expect(r).toMatchObject({ amount: 120000, date: '2026-11-16', time: '14:56', kind: 'transferencia', method: 'transferencia', counterparty: 'Pagoefectivo' });
   });
 });
+
+describe('consumos con tarjeta en la app del banco y mensaje de Yape', () => {
+  // Texto leído de capturas reales (números de operación y nombres reemplazados por ficticios).
+  it('detalle de movimiento: comercio sin prefijo de pasarela, débito y sin la hora de la barra de estado', () => {
+    const r = parseOcrText(`11:24 © --- Te all = E
+€ Detalle de Movimiento X
+
+IZI*CABINA LIMA SA
+
+Monto enviado
+
+5/ 69.50
+
+Jueves, 10 diciembre 2026
+
+$ Descargar «< Compartir
+
+Número de operación 1000004
+
+O Para ver más detalles de esta operación ingresa desde
+
+la opción Ver más en el listado de movimientos`, '2026-12-11');
+    expect(r).toMatchObject({ amount: 6950, date: '2026-12-10', kind: 'movimiento', method: 'debito', type: 'gasto', counterparty: 'Cabina Lima' });
+    expect(r.time).toBeUndefined();
+  });
+
+  it('detalle de movimiento: Uber', () => {
+    const r = parseOcrText(`11:25 Y -- We all = ED
+€ — Detalle de Movimiento X
+
+DLC*UBER RIDES
+
+Monto enviado
+
+S/ 27.60
+
+Jueves, 10 diciembre 2026
+
+4 Descargar o Compartir
+
+Número de operación 1000005
+
+O Para ver más detalles de esta operación ingresa desde
+
+la opción Ver más en el listado de movimientos`, '2026-12-11');
+    expect(r).toMatchObject({ amount: 2760, date: '2026-12-10', method: 'debito', counterparty: 'Uber Rides' });
+    expect(r.time).toBeUndefined();
+  });
+
+  it('Yape: el mensaje del yapeo pasa a la nota', () => {
+    const r = parseOcrText(`¡Yapeaste! S Compartir
+
+S/13
+
+Ana Lopez*
+B 10 dic. 2026 | O 02:56 p. m.
+
+) =| menu jueves
+
+CÓDIGO DE SEGURIDAD Y 1 2 3
+
+DATOS DE LA TRANSACCIÓN
+
+Nro. de celular Xx 000
+Destino Yape
+
+Nro. de operación 10000006`, '2026-12-11');
+    expect(r).toMatchObject({ amount: 1300, date: '2026-12-10', time: '14:56', counterparty: 'Ana Lopez', note: 'menu jueves' });
+  });
+});

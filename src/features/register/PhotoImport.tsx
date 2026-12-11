@@ -17,6 +17,7 @@ const KIND_LABEL: Record<NonNullable<OcrResult['kind']>, string> = {
   transferencia: 'Constancia de transferencia',
   voucher: 'Voucher de tarjeta (POS)',
   boleta: 'Boleta o ticket',
+  movimiento: 'Consumo con tarjeta (app del banco)',
 };
 
 type Rotation = 0 | 90 | 180 | 270;
@@ -89,6 +90,7 @@ export function PhotoImport() {
       date: parsed.date,
       time: parsed.time,
       counterparty,
+      note: parsed.note,
       ocrCounterparty: parsed.counterparty,
       fromPhoto: true,
       method: parsed.method,
@@ -161,6 +163,7 @@ export function PhotoImport() {
                 {learned && <small className="muted block">aprendido de "{parsed.counterparty}"</small>}
               </span>
             </li>
+            {parsed.note && <li><span className="grow">Nota</span><span className="right">{parsed.note}</span></li>}
             <li><span className="grow">Método</span>{parsed.method ? METHOD_LABEL[parsed.method] : <em className="muted">el último usado</em>}</li>
             <li><span className="grow">Tipo</span>{parsed.type === 'ingreso' ? 'Ingreso' : 'Gasto'}</li>
           </ul>
