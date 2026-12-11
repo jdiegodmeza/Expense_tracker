@@ -136,7 +136,7 @@ BOLETA DE VENTA ELECTRÓNICA:
 BX01-00061139
 Cuenta: Mesa: M3
 Fecha: 2026-12-10 Hora: 20:50
-Cajero: Dulce Vasquez
+Cajero: Persona Ejemplo
 oa LS TTUDUC TOS E
 Cold brew 1 Un x 15.00
 S/15.00
@@ -161,5 +161,99 @@ Tarjeta ;`;
   it('quita la razón social S.A.C. del nombre', () => {
     expect(parseOcrText('HIPERMERCADOS TOTTUS S.A.\nRUC 20508565934\nBOLETA DE VENTA\nTOTAL S/ 45.90', '2026-12-11').counterparty)
       .toBe('Hipermercados Tottus');
+  });
+});
+
+describe('capturas reales de Yape y banca móvil', () => {
+  // Texto que Tesseract leyó de capturas reales (con la barra de estado y la publicidad incluidas).
+  it('Yape a Plin: hora de la operación (no la del celular) y nombre bajo el monto', () => {
+    const r = parseOcrText(`4:19 e -- EN Fe ull = 60 4
+NE VA X
+EEN ES
+/ ea ol - NE
+$u JOSÉ
+ya | Tem CNO
+| - MA
+; x N 7 y .
++» E
+NN
+¡Yapeaste! S Compartir
+6.65
+Carlos Andres Ruiz Soto
+E 19 nov. 2026 | (5 04:18 p. m.
+DATOS DE LA TRANSACCIÓN
+Nro. de celular Fk xxx 000
+Destino Plin
+Nro. de operacion 10000001
+Más en Yape (20)
+4 a
+— e
+. NEL SIX PACK
+% RELAX A CORONITA
+. A A LITTLE MM . MESE
+> ws ASOLO
+a 5/ 14.90
+*Aplican TyC. Solo para mayores de 18. *
+TOMAR BEBIDAS ALCOHOLICAS EN EXCESO ES DANINO`, '2026-12-11');
+    expect(r).toMatchObject({ amount: 665, date: '2026-11-19', time: '16:18', kind: 'yape', method: 'yape', type: 'gasto', counterparty: 'Carlos Andres Ruiz Soto' });
+  });
+
+  it('Yape a Yape con mensaje', () => {
+    const r = parseOcrText(`BN all = E
+
+OUNONES
+
+¡Yapeaste! S Compartir
+
+s/13
+
+Ana Lopez*
+9 16 nov. 2026 | () 08:56 p. M.
+
+= lunes
+
+-
+CÓDIGO DE SEGURIDAD Y
+
+DATOS DE LA TRANSACCIÓN
+
+Nro. de celular XXX 4% 000
+Destino Yape
+Nro. de operación 10000002
+
+Más en Yape CE9
+
+y yapea en un 2x3
+en apps y webs`, '2026-12-11');
+    expect(r).toMatchObject({ amount: 1300, date: '2026-11-16', time: '20:56', kind: 'yape', counterparty: 'Ana Lopez' });
+  });
+
+  it('pago de servicio en la app del banco: no es voucher y toma "Pagado a"', () => {
+    const r = parseOcrText(`Q 3 N ME si
+
+¡Pago de servicio exitoso!
+
+5/ 1,200.00
+
+Lunes, 16 Noviembre 2026 - 02:56 p.m.
+
+4 Descargar «< Compartir
+Titular Persona Ejemplo Prueba...
+Pagado a Pagoefectivo
+Pagoefectivo Soles
+400000000
+Desde Ahorro Soles
+**** 0000
+Número de operación 10000003
+
+Cuida tu dinero ante robos
+
+Asegura tus tarjetas desde S/ 2 >
+0.20 al día
+
+Realizar otro pago
+
+Ir al inicio`, '2026-12-11');
+    expect(r).toMatchObject({ amount: 120000, date: '2026-11-16', time: '14:56', kind: 'transferencia', method: 'transferencia', counterparty: 'Pagoefectivo' });
   });
 });
