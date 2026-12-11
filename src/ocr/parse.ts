@@ -164,7 +164,9 @@ const LEGAL_SUFFIX = /\s+(?:S\.?\s?A\.?\s?C\.?|S\.?\s?A\.?\s?A\.?|S\.?\s?A\.?|E\
 
 function clean(name: string): string {
   // Prefijo de la pasarela en compras con tarjeta: "IZI*CABINA LIMA SA", "DLC*UBER RIDES".
-  const base = name.replace(/^\s*[A-Z0-9]{2,6}\s?\*\s?(?=\S)/, '').replace(/[*•|_~"“”]/g, ' ').replace(/\s+/g, ' ').trim();
+  const base = name.replace(/^\s*[A-Z0-9]{2,6}\s?\*\s?(?=\S)/, '').replace(/[*•|_~"“”]/g, ' ').replace(/\s+/g, ' ').trim()
+    // Símbolos sueltos al final del logo: "TAMBO +", "OXXO -".
+    .replace(/(?:\s+[^\p{L}\p{N}\s]+)+$/u, '');
   // Quita "S.A.C." y similares si queda un nombre de al menos 2 palabras.
   const noSuffix = base.replace(LEGAL_SUFFIX, '');
   return (noSuffix.split(' ').length >= 2 ? noSuffix : base)
@@ -245,6 +247,8 @@ export function parseOcrText(text: string, today = todayISO()): OcrResult {
     if (/cr[eé]dito/i.test(lower) && !/d[eé]bito/i.test(lower)) r.method = 'credito';
   } else if (/\byape/i.test(lower)) { r.method = 'yape'; r.kind = 'yape'; }
   else if (bankApp || /transferencia|transferiste|constancia\s+de\s+(?:operaci|transf)/i.test(lower)) { r.method = 'transferencia'; r.kind = 'transferencia'; }
+  // Boleta pagada con tarjeta: "Tarjeta de crédito ****0430" va a la tarjeta de crédito.
+  else if (/tarjeta\s+(?:de\s+)?cr[eé]dito|\bcr[eé]dito\b(?!\s+fiscal)/i.test(lower) && !/d[eé]bito/i.test(lower)) r.method = 'credito';
   else if (/tarjeta|d[eé]bito/i.test(lower)) r.method = 'debito';
   // Detalle de un consumo con tarjeta en la app del banco ("IZI*COMERCIO", "Monto enviado").
   if (!r.kind && /detalle\s+de\s+movimiento/i.test(lower) && /monto\s+(?:enviado|pagado|cargado)/i.test(lower)) {

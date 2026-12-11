@@ -13,17 +13,18 @@ export interface PreprocessOptions {
   rotate?: 0 | 90 | 180 | 270;
   binarize?: boolean;
   crop?: boolean; // recortar fondo oscuro alrededor del papel (por defecto sí)
+  maxSide?: number; // lado máximo en px (más chico = lectura más rápida, para probar la orientación)
 }
 
 export async function preprocessImage(file: Blob, opts: PreprocessOptions = {}): Promise<HTMLCanvasElement> {
-  const { rotate = 0, binarize = false, crop = true } = opts;
+  const { rotate = 0, binarize = false, crop = true, maxSide } = opts;
   const bitmap = await createImageBitmap(file); // respeta la orientación EXIF de las fotos
   const swap = rotate === 90 || rotate === 270;
   const srcW = swap ? bitmap.height : bitmap.width;
   const srcH = swap ? bitmap.width : bitmap.height;
   const TARGET = 2000; // ancho objetivo aproximado
-  const MAX_SIDE = 3000;
-  let scale = srcW < TARGET ? Math.min(2.5, TARGET / srcW) : 1;
+  const MAX_SIDE = maxSide ?? 3000;
+  let scale = srcW < TARGET && !maxSide ? Math.min(2.5, TARGET / srcW) : 1;
   scale = Math.min(scale, MAX_SIDE / Math.max(srcW, srcH));
   let w = Math.round(srcW * scale);
   let h = Math.round(srcH * scale);

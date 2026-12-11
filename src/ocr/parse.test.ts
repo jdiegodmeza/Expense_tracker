@@ -327,3 +327,41 @@ Nro. de operación 10000006`, '2026-12-11');
     expect(r).toMatchObject({ amount: 1300, date: '2026-12-10', time: '14:56', counterparty: 'Ana Lopez', note: 'menu jueves' });
   });
 });
+
+describe('boleta Tambo (foto girada, pagada con tarjeta de crédito)', () => {
+  // Texto real leído tras enderezar la foto; datos personales reemplazados por ficticios.
+  const text = `TAMBO +
+
+TIENDAS TAMBO S.A.G.
+AV. JAVIER PRADO ESTE NAC 0 INT. 1201-URB. RIVES
+AU. El DERBY ENA cock ME" Sh - LIMA - SANT LAGO, DE ued
+— UA 20563529300 & |’
+BOLETA DE VENTA ELECTRÓNICA
+bal — BDC3-00000000
+Tienda 323 Caja registradora: 3
+Fane: 10/12/26 Hora: 17:26
+Vendedor ; PERSONA EJEMPLO
+Cliente: Clientes Varios
+Doc.: 00000001
+Artículo Centidsd — Precio — Importe
+EOSEOSA INCA KOLA ZERO AZUCAR X 600 AL A ro
+CHOCOLATE LA IBERICA FONDY SIN AZÓCAR BARRA X 50 GR
+1007535 1 Unis 11.49 11.49
+0? GRAVADAS 12.95
+OP INAFECTAS 0.00
+TOTAL. DCTO 0.00
+IGV 18% 2.33
+TOTAL A PAGAR 15.28
+EN Redondeo 0.00
+Tarjeta de crédito — *x*K0000 15.28
+Aut.: 000000 lipo: Venta Hora: 17:26
+son: QUINCE Y 28/100 SOE. a 3 00
+Cambio $ UN.
+
+or — Gracias por comprar en TAMBO`;
+  it('detecta monto, fecha, hora, comercio y crédito', () => {
+    expect(parseOcrText(text)).toMatchObject({
+      amount: 1528, date: '2026-12-10', time: '17:26', kind: 'boleta', method: 'credito', type: 'gasto', counterparty: 'Tambo',
+    });
+  });
+});

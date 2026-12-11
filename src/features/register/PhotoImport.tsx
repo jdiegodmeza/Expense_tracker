@@ -9,7 +9,7 @@ import { formatDate } from '../../domain/dates';
 import { normalizeName } from '../../domain/duplicates';
 import { useSettings } from '../../hooks';
 import type { OcrResult } from '../../ocr/parse';
-import { LOW_CONFIDENCE, readReceipt, type ReceiptReading } from '../../ocr/recognize';
+import { LOW_CONFIDENCE, readReceipt, type ReceiptReading, type Rotation } from '../../ocr/recognize';
 import { BackLink } from '../settings/BackLink';
 import type { TxPrefill } from './TxForm';
 
@@ -21,7 +21,6 @@ const KIND_LABEL: Record<NonNullable<OcrResult['kind']>, string> = {
   movimiento: 'Consumo con tarjeta (app del banco)',
 };
 
-type Rotation = 0 | 90 | 180 | 270;
 
 /**
  * Registrar desde una captura o foto: la imagen se procesa en el celular,
@@ -46,13 +45,15 @@ export function PhotoImport() {
   // Liberar la vista previa al cambiar de imagen o salir de la pantalla.
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  const read = async (f: File, rot: Rotation) => {
+  const read = async (f: File, rot: Rotation, autoRotate = false) => {
     setError('');
     setReading(null);
     setBusy(true);
     setProgress({ p: 0, label: 'Preparando la imagen…' });
     try {
-      setReading(await readReceipt(f, { rotate: rot }, (p, label) => setProgress({ p, label })));
+      const r = await readReceipt(f, { rotate: rot, autoRotate }, (p, label) => setProgress({ p, label }));
+      if (r.autoRotated) setRotation(r.rotation); // girar también la vista previa
+      setReading(r);
       localStorage.setItem(PHOTO_USED_KEY, '1'); // para la guía de primeros pasos
       localStorage.setItem('mf-ocr-ready', '1');
     } catch (e) {
@@ -70,7 +71,7 @@ export function PhotoImport() {
     setFile(f);
     setPreview(URL.createObjectURL(f));
     setRotation(0);
-    read(f, 0);
+    read(f, 0, true);
   };
 
   const rotate = (delta: 90 | -90) => {
@@ -152,6 +153,9 @@ export function PhotoImport() {
           <h3>Esto es lo que encontré</h3>
           {parsed.kind && <p className="muted small">Comprobante: <strong>{KIND_LABEL[parsed.kind]}</strong></p>}
           {parsed.warning && <p className="notice warn">{parsed.warning}</p>}
+          {reading.autoRotated && (
+            <p className="notice">La foto estaba girada; la enderecé para leerla.</p>
+          )}
           {lowConfidence && (
             <p className="notice warn">La imagen se leyó con dificultad ({Math.round(reading.confidence)}% de confianza). Revisa bien los datos o toma otra foto con más luz.</p>
           )}
