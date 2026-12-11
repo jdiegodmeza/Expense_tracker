@@ -8,7 +8,7 @@ import { formatMoney } from '../domain/money';
 import { upcoming } from '../domain/recurring';
 import { useAccounts, useCategories, useHolidaySet, useRecurring, useSettings, useTransactions } from '../hooks';
 import { budgetStatus, spendIn } from '../domain/analytics';
-import { periodOf } from '../domain/periods';
+import { periodCfg, periodOf } from '../domain/periods';
 import { dueLabel } from '../features/cards/CardPage';
 
 export interface Alert {
@@ -55,7 +55,7 @@ export function useAlerts(): Alert[] {
     }
     // Presupuestos del periodo en curso: aviso desde el 80% del tope.
     if (txs && categories && settings && hol) {
-      const cur = spendIn(txs, periodOf(today, settings.periodMode, hol));
+      const cur = spendIn(txs, periodOf(today, periodCfg(settings), hol));
       for (const b of budgetStatus(cur, categories).filter((b) => b.level !== 'ok')) {
         list.push({
           id: `budget-${b.id}`, icon: Target, to: `/analisis/categoria/${b.id}`, tone: b.level === 'over' ? 'danger' : 'warn',

@@ -379,6 +379,39 @@ a.btn { text-decoration: none; text-align: center; }
 .seg.s2, .dot.s2 { background: var(--series-2); }
 .stat-grid.two { margin-top: 4px; padding-top: 0; border-top: none; margin-bottom: 6px; }
 
+
+/* ===== Día de pago, recordatorios, guía de inicio ===== */
+.radio-list { display: flex; flex-direction: column; gap: 8px; }
+.radio-row, .check-row, .switch-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.radio-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.radio-row.checked { border-color: var(--primary); background: var(--primary-soft); }
+.radio-row input, .check-row input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--primary); flex: none; }
+.check-row { align-items: center; padding: 6px 0; }
+.switch-row { justify-content: space-between; align-items: center; }
+.switch-row input { width: 44px; height: 24px; accent-color: var(--primary); flex: none; }
+.inline-field { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; }
+.inline-field input { max-width: 8rem; }
+.card.disabled { opacity: .55; }
+.ocr-offer { border-left: 4px solid var(--primary); }
+.ocr-offer p { margin: 8px 0; }
+.ocr-status { display: flex; align-items: center; gap: 6px; color: var(--muted); margin: 0 0 10px; }
+.ocr-status.ok { color: var(--pos); }
+
+.welcome { border: 1px solid var(--primary-soft); }
+.welcome-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.welcome-head h2 { margin: 0; }
+.welcome-head p { margin: 2px 0 0; }
+.welcome .progress > div.done { background: var(--primary); }
+.welcome-steps { list-style: none; padding: 0; margin: 8px 0; }
+.welcome-steps li + li { border-top: 1px solid var(--border); }
+.welcome-step { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: none; border: none; padding: 10px 2px; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; }
+.welcome-step:hover { background: var(--bg); }
+.welcome-check { color: var(--muted); flex: none; margin-top: 1px; }
+.welcome-steps li.done .welcome-check { color: var(--pos); }
+.welcome-steps li.done strong { text-decoration: line-through; color: var(--muted); }
+.welcome-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); flex: none; }
+.welcome-step small { line-height: 1.35; margin-top: 2px; }
+
 /* ================= Escritorio =================
    ≥ 900px: la barra inferior pasa a menú lateral y las ventanas se centran.
    ≥ 1180px: las páginas "wide" acomodan sus tarjetas en dos columnas. */

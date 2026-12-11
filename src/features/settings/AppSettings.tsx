@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/ui';
-import { prepareOcr } from '../../ocr/recognize';
+import { useOcrPrep } from '../../ocr/useOcrPrep';
 import {
-  canInstall, isStandalone, isStoragePersisted, onInstallChange, promptInstall, requestPersistentStorage,
+  canInstall, isIOS, isStandalone, isStoragePersisted, onInstallChange, promptInstall, requestPersistentStorage,
 } from '../../pwa/install';
 import { isNative } from '../../native';
 import { BackLink } from './BackLink';
@@ -11,23 +11,13 @@ import { BackLink } from './BackLink';
 export function AppSettings() {
   const [installable, setInstallable] = useState(canInstall());
   const [persisted, setPersisted] = useState<boolean | null>(null);
-  const [ocr, setOcr] = useState<{ state: 'idle' | 'busy' | 'ok' | 'error'; text: string }>({ state: 'idle', text: '' });
+  const { ocr, prepare } = useOcrPrep();
   const standalone = isStandalone();
 
   useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
   useEffect(() => { void isStoragePersisted().then(setPersisted); }, []);
 
   if (isNative) return <NativeAppInfo />;
-
-  const prepare = async () => {
-    setOcr({ state: 'busy', text: 'Descargando…' });
-    try {
-      await prepareOcr((p, s) => setOcr({ state: 'busy', text: `${s} ${Math.round(p * 100)}%` }));
-      setOcr({ state: 'ok', text: 'Lectura de fotos lista. Ya funciona sin conexión.' });
-    } catch (e) {
-      setOcr({ state: 'error', text: `No se pudo descargar: ${(e as Error).message}. Revisa tu conexión.` });
-    }
-  };
 
   return (
     <div className="page">
@@ -44,10 +34,18 @@ export function AppSettings() {
             <button className="btn primary block" onClick={() => void promptInstall()}>Instalar app</button>
           </>
         ) : (
-          <p className="muted small">
-            En Chrome de Android: menú <b>⋮</b> › <b>Agregar a la pantalla principal</b> (o <b>Instalar app</b>).
-            La instalación solo está disponible cuando la app se abre por HTTPS (por ejemplo desde GitHub Pages o tu servidor con Tailscale).
-          </p>
+          isIOS() ? (
+            <p className="muted small">
+              En iPhone: toca <b>Compartir</b> (el cuadrado con la flecha) › <b>Agregar a inicio</b>. Funciona en Safari y, desde iOS 16.4,
+              también en Chrome y otros navegadores. <b>Hazlo antes de registrar datos:</b> en iPhone la app instalada guarda sus datos
+              aparte de Safari, así que lo que registres en Safari no aparece en la app instalada (usa un respaldo para pasarlos).
+            </p>
+          ) : (
+            <p className="muted small">
+              En Chrome de Android: menú <b>⋮</b> › <b>Agregar a la pantalla principal</b> (o <b>Instalar app</b>).
+              La instalación solo está disponible cuando la app se abre por HTTPS (por ejemplo desde GitHub Pages o tu servidor con Tailscale).
+            </p>
+          )
         )}
       </section>
 

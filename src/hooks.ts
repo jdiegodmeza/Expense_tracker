@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useMemo } from 'react';
 import { db } from './db/db';
 import type { Account, Category, Goal, Recurring, Settings, Transaction, Wish } from './db/types';
-import { periodByKey, type Period } from './domain/periods';
+import { periodByKey, periodCfg, type Period } from './domain/periods';
 
 // Hooks que leen IndexedDB y se actualizan solos cuando cambian los datos.
 
@@ -74,6 +74,6 @@ export function usePeriod(): { period: Period | undefined; periodKey: string; se
   const ctx = useContext(PeriodContext)!;
   const settings = useSettings();
   const hol = useHolidaySet();
-  const period = settings && hol ? periodByKey(ctx.periodKey, settings.periodMode, hol) : undefined;
+  const period = settings && hol ? periodByKey(ctx.periodKey, periodCfg(settings), hol) : undefined;
   return { period, periodKey: ctx.periodKey, setPeriodKey: ctx.setPeriodKey };
 }

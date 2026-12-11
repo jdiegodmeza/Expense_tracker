@@ -13,7 +13,7 @@ import {
 import { cardStatus } from '../../domain/credit';
 import { diffDays, formatDate, todayISO } from '../../domain/dates';
 import { formatMoney } from '../../domain/money';
-import { lastPeriods, nextPayday, shiftPeriod } from '../../domain/periods';
+import { lastPeriods, nextPayday, periodCfg, periodsPerMonth, shiftPeriod } from '../../domain/periods';
 import { upcoming } from '../../domain/recurring';
 import { summarize } from '../../domain/summary';
 import {
@@ -48,7 +48,7 @@ export function Analysis() {
 
   const data = useMemo(() => {
     if (!txs || !period || !settings || !hol || !categories || !accounts) return null;
-    const mode = settings.periodMode;
+    const mode = periodCfg(settings);
     const prevP = shiftPeriod(period, -1, mode, hol);
     const cur = spendIn(txs, period);
     const prev = spendIn(txs, prevP);
@@ -67,7 +67,7 @@ export function Analysis() {
     const allowance = p.current ? dailyAllowance(available, pending, p.daysLeft + 1) : null;
 
     const periods = lastPeriods(period, trendCount, mode, hol);
-    const trend = periods.map((pp) => ({ name: pp.label.slice(0, 3), Gasto: sum(spendIn(txs, pp)) / 100 }));
+    const trend = periods.map((pp) => ({ name: pp.short, Gasto: sum(spendIn(txs, pp)) / 100 }));
     const withData = trend.filter((t) => t.Gasto > 0);
     const trendAvg = withData.length ? withData.reduce((s, t) => s + t.Gasto, 0) / withData.length : 0;
 
@@ -80,9 +80,10 @@ export function Analysis() {
       [prevP.label]: i < prevCum.length ? prevCum[i] / 100 : undefined,
     }));
 
-    // Ingreso promedio de los últimos 3 periodos (para el % comprometido).
+    // Ingreso de los últimos 3 periodos (para el % comprometido).
     const incomes = lastPeriods(period, 3, mode, hol).map((pp) => summarize(txs, pp, accountMap).income).filter((v) => v > 0);
-    const avgIncome = incomes.length ? incomes.reduce((a, b) => a + b, 0) / incomes.length : 0;
+    // Ingreso mensual promedio (en quincenal, cada periodo es medio mes).
+    const avgIncome = incomes.length ? (incomes.reduce((a, b) => a + b, 0) / incomes.length) * periodsPerMonth(mode) : 0;
 
     const bowlingCat = categories.find((c) => c.id === 'bowling' && !c.archived);
     const bowling = bowlingCat ? yearOfCategory(txs, bowlingCat.id, today) : null;
@@ -97,7 +98,7 @@ export function Analysis() {
       fv: fixedVsVariable(cur),
       committed: monthlyCommitted(recurring ?? []),
       avgIncome,
-      payday: nextPayday(today, hol),
+      payday: nextPayday(today, hol, mode.rule),
       bowling: bowling && bowling.total > 0 ? { ...bowling, subs: bySubcategory(bowling.txs, categoryMap), name: bowlingCat!.name } : null,
     };
   }, [txs, period, settings, hol, categories, accounts, accountMap, recurring, categoryMap, today, trendCount]);

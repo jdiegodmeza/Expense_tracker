@@ -1,4 +1,5 @@
 import { Camera, Check, Copy, Images } from 'lucide-react';
+import { PHOTO_USED_KEY } from '../../components/WelcomeGuide';
 import { Ico } from '../../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -52,6 +53,8 @@ export function PhotoImport() {
     setProgress({ p: 0, label: 'Preparando la imagen…' });
     try {
       setReading(await readReceipt(f, { rotate: rot }, (p, label) => setProgress({ p, label })));
+      localStorage.setItem(PHOTO_USED_KEY, '1'); // para la guía de primeros pasos
+      localStorage.setItem('mf-ocr-ready', '1');
     } catch (e) {
       console.error(e);
       setError('No se pudo leer la imagen. Si es la primera vez, necesitas conexión para descargar los datos de idioma (~5 MB).');

@@ -2,12 +2,13 @@ import { Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
+import { ReminderSync } from './reminders/ReminderSync';
 import { LockScreen } from './components/LockScreen';
 import { isNative } from './native';
 import { PwaPrompt } from './pwa/PwaPrompt';
 import { initDatabase } from './db/db';
 import { todayISO } from './domain/dates';
-import { periodOf } from './domain/periods';
+import { periodCfg, periodOf } from './domain/periods';
 import { CardPage } from './features/cards/CardPage';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { History } from './features/history/History';
@@ -40,8 +41,8 @@ function Shell() {
 
   // Periodo inicial = el que contiene hoy (se recalcula si cambia el modo de periodo).
   useEffect(() => {
-    if (settings && hol) setPeriodKey(periodOf(todayISO(), settings.periodMode, hol).key);
-  }, [settings?.periodMode, hol]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (settings && hol) setPeriodKey(periodOf(todayISO(), periodCfg(settings), hol).key);
+  }, [settings?.periodMode, JSON.stringify(settings?.payday), hol]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!settings || !hol || !periodKey) return <div className="splash"><Wallet size={56} strokeWidth={1.6} aria-hidden="true" /></div>;
   if (!settings.onboardingDone) return <Onboarding />;
@@ -68,6 +69,7 @@ function Shell() {
         </main>
         <BottomNav />
         {!isNative && <PwaPrompt />}
+        {isNative && <ReminderSync />}
       </HashRouter>
     </PeriodContext.Provider>
   );

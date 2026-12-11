@@ -1,4 +1,4 @@
-import { FolderOpen, Wallet } from 'lucide-react';
+import { Camera, FolderOpen, Wallet } from 'lucide-react';
 import { Ico } from '../../components/Icon';
 import { useState } from 'react';
 import { AccountForm, emptyAccount, type AccountDraft } from '../../components/AccountForm';
@@ -7,8 +7,10 @@ import { Field, Money } from '../../components/ui';
 import { db, newId } from '../../db/db';
 import { loadSampleData } from '../../db/sample';
 import { ACCOUNT_KIND_LABEL, type Account } from '../../db/types';
-import { formatLongDate, todayISO } from '../../domain/dates';
-import { nextPayday } from '../../domain/periods';
+import { todayISO } from '../../domain/dates';
+import { PaydayPicker } from '../../components/PaydayPicker';
+import { isNative } from '../../native';
+import { useOcrPrep } from '../../ocr/useOcrPrep';
 import { useAccounts, useHolidaySet, useSettings } from '../../hooks';
 
 /** Asistente de configuración inicial (solo la primera vez). */
@@ -18,6 +20,8 @@ export function Onboarding() {
   const settings = useSettings();
   const hol = useHolidaySet();
   const [editing, setEditing] = useState<Account | 'new' | null>(null);
+  const { ocr, prepare } = useOcrPrep();
+  const [ocrLater, setOcrLater] = useState(false);
 
   const start = async () => {
     // Cuenta "Efectivo" incluida por defecto.
@@ -42,6 +46,30 @@ export function Onboarding() {
   return (
     <div className="onboarding">
       {step > 0 && <div className="steps">Paso {step} de 3</div>}
+
+      {/* Lector de fotos: se ofrece al empezar para que se descargue mientras configuras.
+          En la app de Android ya viene incluido. */}
+      {step > 0 && !isNative && !ocrLater && (
+        ocr.state === 'idle' || ocr.state === 'error' ? (
+          <section className="card ocr-offer">
+            <div className="inline-ico"><Camera size={20} aria-hidden="true" /><strong>Registrar gastos con una foto</strong></div>
+            <p className="small">
+              Para leer capturas de Yape, de tu banco, boletas y vouchers, la app descarga su lector de texto
+              (unos 5 MB, una sola vez). Después funciona sin internet. Te recomendamos hacerlo ahora con Wi-Fi:
+              puedes seguir configurando mientras se descarga.
+            </p>
+            {ocr.state === 'error' && <p className="error small">{ocr.text}</p>}
+            <div className="row-actions">
+              <button className="btn primary" onClick={() => void prepare()}>{ocr.state === 'error' ? 'Reintentar' : 'Descargar ahora'}</button>
+              <button className="btn ghost" onClick={() => setOcrLater(true)}>Más tarde</button>
+            </div>
+          </section>
+        ) : (
+          <p className={`ocr-status small ${ocr.state === 'ok' ? 'ok' : ''}`} role="status">
+            <Camera size={16} aria-hidden="true" /> {ocr.state === 'ok' ? 'Lectura de fotos lista.' : `Descargando el lector de fotos: ${ocr.text}`}
+          </p>
+        )
+      )}
 
       {step === 0 && (
         <section className="card center">
@@ -128,17 +156,16 @@ export function Onboarding() {
         <section>
           <h2>Día de pago</h2>
           <div className="card form">
-            <p>Te pagan el <strong>último día hábil de cada mes</strong> (lunes a viernes, sin feriados de Perú).</p>
-            <p>Tu próximo pago: <strong>{formatLongDate(nextPayday(todayISO(), hol))}</strong></p>
+            <p><strong>¿Cuándo te pagan?</strong></p>
+            <PaydayPicker settings={settings} hol={hol} />
             <Field label="Recibo el sueldo en">
               <AccountSelect accounts={nonCash} value={settings.salaryAccountId}
                 onChange={(id) => db.settings.update('app', { salaryAccountId: id })} />
             </Field>
-            <p className="muted small">Cada periodo va desde tu día de pago hasta el día anterior al siguiente pago, y se llama por el mes que financia (ej. el sueldo de fin de noviembre abre "Dic").</p>
           </div>
           <div className="actions">
             <button className="btn ghost" onClick={() => setStep(2)}>Atrás</button>
-            <button className="btn primary" onClick={() => db.settings.update('app', { onboardingDone: true })}>Terminar</button>
+            <button className="btn primary" onClick={() => db.settings.update('app', { onboardingDone: true, showWelcome: true })}>Terminar</button>
           </div>
         </section>
       )}

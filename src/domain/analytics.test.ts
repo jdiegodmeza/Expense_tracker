@@ -5,7 +5,7 @@ import {
   monthlyCommitted, pace, spendIn, topMerchants, yearOfCategory,
 } from './analytics';
 
-const P = { key: '2026-12', start: '2026-11-30', end: '2026-12-30', label: 'Dic 2026' };
+const P = { key: '2026-12', start: '2026-11-30', end: '2026-12-30', label: 'Dic 2026', short: 'Dic' };
 let n = 0;
 const tx = (date: string, amount: number, extra: Partial<Transaction> = {}): Transaction => ({
   id: String(++n), date, amount, type: 'gasto', accountId: 'a', counterparty: '', note: '', createdAt: 0, updatedAt: 0, ...extra,
