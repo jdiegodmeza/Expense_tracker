@@ -242,3 +242,13 @@ Con los datos de ejemplo ya tienes la tarjeta **Visa BCP** (línea S/ 6,000, cie
 | "No se pudo leer la imagen" | La primera lectura necesita internet para descargar los idiomas. Revisa la conexión y vuelve a intentar. |
 | La lectura es mala | Usa capturas en vez de fotos; en boletas, buena luz, papel plano y el TOTAL completo. |
 | Pantalla en blanco | Recarga la página. Si sigue, envía una captura de la consola (en la computadora: F12 › Console). |
+
+## Pestaña Gastos (análisis)
+
+- [ ] En la barra inferior, **Gastos** abre **Análisis**; la pestaña **Movimientos** es el historial de siempre.
+- [ ] Arriba: total gastado, comparación con el periodo anterior, promedio por día, estimado al cierre, días al próximo sueldo y cuánto puedes gastar por día.
+- [ ] **Presupuestos:** en Ajustes › Categorías toca **Poner tope**. Al llegar al 80% aparece un aviso en la campana; al 100%, en rojo.
+- [ ] Toca una categoría: ves subcategorías, comercios, los últimos 6 periodos y sus movimientos.
+- [ ] **Tendencia:** "Por periodo" (6 o 12) y "Ritmo del periodo" (acumulado vs. el periodo anterior).
+- [ ] Comercios, métodos de pago, día de la semana, fijos vs. variables y la tarjeta de Bowling.
+- Nota: en Análisis las compras con tarjeta de crédito cuentan el día de la compra; en Inicio, cuando pagas la tarjeta.

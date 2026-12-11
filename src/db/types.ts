@@ -79,6 +79,8 @@ export interface Category {
   icon: string;
   archived: boolean;
   order: number;
+  /** Tope de gasto por periodo, en céntimos (solo categorías principales de gasto). */
+  budget?: number;
 }
 
 export interface Holiday {

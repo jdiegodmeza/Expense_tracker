@@ -132,8 +132,12 @@ export async function loadSampleData(): Promise<void> {
       { frequency: 'anual', month: 2, startDate: today }),
   ];
 
-  await db.transaction('rw', [db.accounts, db.transactions, db.settings, db.recurring], async () => {
+  await db.transaction('rw', [db.accounts, db.transactions, db.settings, db.recurring, db.categories], async () => {
     await db.accounts.bulkPut([sueldo, ahorro, efectivo, visa]);
+    // Topes de ejemplo para ver la sección Presupuestos del análisis.
+    await db.categories.update('comida-fuera', { budget: 25000 });
+    await db.categories.update('transporte', { budget: 15000 });
+    await db.categories.update('entretenimiento', { budget: 30000 });
     await db.transactions.bulkPut(txs);
     await db.recurring.bulkPut(recurring);
     await db.settings.update('app', {

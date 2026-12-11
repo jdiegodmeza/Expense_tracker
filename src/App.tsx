@@ -11,6 +11,8 @@ import { periodOf } from './domain/periods';
 import { CardPage } from './features/cards/CardPage';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { History } from './features/history/History';
+import { Analysis } from './features/analytics/Analysis';
+import { CategoryDetail } from './features/analytics/CategoryDetail';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { PhotoImport } from './features/register/PhotoImport';
 import { TxForm } from './features/register/TxForm';
@@ -55,6 +57,8 @@ function Shell() {
             <Route path="/registrar/foto" element={<PhotoImport />} />
             <Route path="/editar/:id" element={<TxForm key="edit" />} />
             <Route path="/historial" element={<History />} />
+            <Route path="/analisis" element={<Analysis />} />
+            <Route path="/analisis/categoria/:id" element={<CategoryDetail />} />
             <Route path="/ahorro" element={<Savings />} />
             <Route path="/pagos" element={<RecurringPage />} />
             <Route path="/tarjeta/:id" element={<CardPage />} />

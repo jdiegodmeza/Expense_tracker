@@ -22,7 +22,9 @@ import {
 } from '../../hooks';
 
 // Paleta para el gráfico de dona (se repite si hay más categorías).
-export const CHART_COLORS = ['#2563eb', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#64748b', '#f97316', '#a3e635', '#14b8a6'];
+// Paleta categórica validada (orden fijo). Más de 6 categorías se agrupan en "Otras".
+export const CHART_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)', 'var(--series-7)'];
+const OTHER_COLOR = 'var(--series-other)';
 
 export function Dashboard() {
   const accounts = useAccounts();
@@ -70,7 +72,12 @@ export function Dashboard() {
       label: info.label.toLowerCase(), soon: info.soon, card: false,
     })),
   ].sort((a, b) => a.days - b.days);
-  const topCats = showAllCats ? byCat : byCat.slice(0, 4);
+  // Las 6 categorías mayores con su color; el resto se agrupa en "Otras" (gris).
+  const slices = byCat.length > 7
+    ? [...byCat.slice(0, 6), { categoryId: '__otras', name: 'Otras', icon: 'otro', amount: byCat.slice(6).reduce((s, c) => s + c.amount, 0) }]
+    : byCat;
+  const colorOf = (i: number) => (slices[i]?.categoryId === '__otras' || i >= CHART_COLORS.length ? OTHER_COLOR : CHART_COLORS[i]);
+  const topCats = showAllCats ? slices : slices.slice(0, 4);
 
   return (
     <div className="page">
@@ -161,9 +168,9 @@ export function Dashboard() {
             <div className="donut">
               <ResponsiveContainer>
                 <PieChart>
-                  <Pie data={byCat.map((c) => ({ name: c.name, value: c.amount / 100 }))} dataKey="value" nameKey="name"
-                    innerRadius="58%" outerRadius="95%" paddingAngle={1} isAnimationActive={false} stroke="none">
-                    {byCat.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+                  <Pie data={slices.map((c) => ({ name: c.name, value: c.amount / 100 }))} dataKey="value" nameKey="name"
+                    innerRadius="58%" outerRadius="95%" paddingAngle={0} isAnimationActive={false}>
+                    {slices.map((_, i) => <Cell key={i} fill={colorOf(i)} stroke="var(--card)" strokeWidth={2} />)}
                   </Pie>
                   <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
                 </PieChart>
@@ -172,16 +179,17 @@ export function Dashboard() {
             <ul className="legend">
               {topCats.map((c, i) => (
                 <li key={c.categoryId}>
-                  <span className="dot" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />
+                  <span className="dot" style={{ background: colorOf(i) }} />
                   <span className="grow">{c.name}</span>
                   <small className="muted">{Math.round((c.amount / summary.expense) * 100)}%</small>
                   <Money cents={c.amount} />
                 </li>
               ))}
             </ul>
-            {byCat.length > 4 && (
+            <Link to="/analisis" className="small">Ver análisis de gastos</Link>
+            {slices.length > 4 && (
               <button className="link small" onClick={() => setShowAllCats((v) => !v)}>
-                {showAllCats ? 'Ver menos' : `Ver las ${byCat.length} categorías`}
+                {showAllCats ? 'Ver menos' : 'Ver todas'}
               </button>
             )}
           </div>
@@ -193,8 +201,8 @@ export function Dashboard() {
                 <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
                 <Tooltip formatter={(v) => formatMoney(Math.round(Number(v) * 100))} />
                 <Legend />
-                <Bar dataKey="Ingresos" fill="#22c55e" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="Gastos" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Ingresos" fill="var(--series-3)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Gastos" fill="var(--series-2)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PeriodSwitcher } from '../../components/PeriodSwitcher';
 import { Empty, Money, PageHeader } from '../../components/ui';
+import { GastosTabs } from '../analytics/parts';
 import { db } from '../../db/db';
 import { METHOD_LABEL, TYPE_LABEL, type PaymentMethod, type Transaction, type TxType } from '../../db/types';
 import { TRANSFER_KIND_LABEL, transferKind } from '../../domain/balances';
@@ -79,11 +80,12 @@ export function History() {
 
   return (
     <div className="page">
-      <PageHeader title="Historial" right={
+      <PageHeader title="Gastos" right={
         <button className="btn small ghost" onClick={() => setShowFilters((s) => !s)}>
           Filtros{activeFilters ? ` (${activeFilters})` : ''}
         </button>
       } />
+      <GastosTabs active="movimientos" />
       <input className="search" type="search" placeholder="Buscar comercio, nota o categoría" value={f.text}
         onChange={(e) => set('text', e.target.value)} />
 
