@@ -1,8 +1,8 @@
 import { Trash2 } from 'lucide-react';
 import { CatIcon, TxKindIcon } from '../../components/Icon';
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PeriodSwitcher } from '../../components/PeriodSwitcher';
 import { Empty, Money, PageHeader } from '../../components/ui';
 import { GastosTabs } from '../analytics/parts';
@@ -33,6 +33,15 @@ export function History() {
   const categoryMap = useCategoryMap();
   const { period } = usePeriod();
   const navigate = useNavigate();
+  // Aviso de otra pantalla (ej. "Se guardaron 5 movimientos" al registrar varias fotos).
+  const location = useLocation();
+  const [toast, setToast] = useState((location.state as { toast?: string } | null)?.toast ?? '');
+  useEffect(() => {
+    if (!toast) return;
+    navigate(location.pathname, { replace: true, state: null }); // que no reaparezca al volver
+    const t = setTimeout(() => setToast(''), 2500);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [f, setF] = useState<Filters>(EMPTY);
   const [showFilters, setShowFilters] = useState(false);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((p) => ({ ...p, [k]: v }));
@@ -164,6 +173,7 @@ export function History() {
           </ul>
         </section>
       ))}
+      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }

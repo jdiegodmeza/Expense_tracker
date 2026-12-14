@@ -11,6 +11,7 @@ import { TRANSFER_KIND_LABEL, transferKind } from '../../domain/balances';
 import { formatDate, todayISO } from '../../domain/dates';
 import { findDuplicates, normalizeName } from '../../domain/duplicates';
 import { formatMoney } from '../../domain/money';
+import { accountForMethod } from '../../domain/methods';
 import { useAccountMap, useAccounts, useCategories, useSettings, useTransactions } from '../../hooks';
 import { AccountSelect } from '../onboarding/Onboarding';
 
@@ -29,17 +30,7 @@ export type TxPrefill = Partial<Pick<Transaction,
   wishId?: string;
 };
 
-/** Cuenta que corresponde a un método de pago según la configuración. */
-export function accountForMethod(method: PaymentMethod, s: Settings, accounts: Account[]): string | undefined {
-  const exists = (id?: string) => (id && accounts.some((a) => a.id === id) ? id : undefined);
-  switch (method) {
-    case 'debito': return exists(s.debitAccountId);
-    case 'credito': return exists(s.creditAccountId) ?? accounts.find((a) => a.kind === 'credito' && !a.archived)?.id;
-    case 'yape': return exists(s.yapeAccountId);
-    case 'efectivo': return accounts.find((a) => a.kind === 'efectivo')?.id;
-    case 'transferencia': return exists(s.lastTransferAccountId) ?? exists(s.salaryAccountId);
-  }
-}
+export { accountForMethod };
 
 interface Draft {
   type: Exclude<TxType, 'ajuste'>;
