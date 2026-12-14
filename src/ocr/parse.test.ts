@@ -365,3 +365,24 @@ or — Gracias por comprar en TAMBO`;
     });
   });
 });
+
+// Capturas reales (dic. 2026); nombres de personas y números de operación reemplazados por ficticios.
+describe('capturas reales: BCP y Yape', () => {
+  const TODAY = '2026-12-14';
+  it('consumo BCP a Plin: quita "YC-PLIN-" del nombre', () => {
+    const t = `11:47 e -- BN all =: E:\n€ Detalle de Movimiento X\n\nYC-PLIN-Maria Lop\n\nMonto enviado\n\nS/ 33.90\n\nLunes, 14 diciembre 2026\n\n4 Descargar o Compartir\n\nNúmero de operación 0000001`;
+    expect(parseOcrText(t, TODAY)).toMatchObject({ amount: 3390, date: '2026-12-14', counterparty: 'Maria Lop', kind: 'movimiento' });
+  });
+  it('consumo BCP: "S/ 790" sin punto es S/ 7.90', () => {
+    const t = `11:43 © --- YN Tall = ED\n\n€ Detalle de Movimiento Xx\n\nDLC*UBER RIDES\n\nMonto enviado\n\nS/ 790\n\nDomingo, 13 diciembre 2026\n\n4 Descargar « Compartir\n\nNúmero de operación 0000002`;
+    expect(parseOcrText(t, TODAY)).toMatchObject({ amount: 790, counterparty: 'Uber Rides', method: 'debito' });
+  });
+  it('Yape a Plin: monto leído como "s10" y nombre antes de la fecha', () => {
+    const t = `6:31 € --\n\n¡Yapeaste!\n\ns10\n\n\\¢ Vo ~~\nBN Fe all Z Y\n\nX\n\nJOSE\nOUNONES\n\n«5 Compartir\n\nAna Lucia Ramos Vega\n\nE 11 dic. 2026 | () 06:06 p. m.\n\nDATOS DE LA TRANSACCIÓN\n\nNro. de celular\nDestino\n\nNro. de operación\n\n<¢ Nuevo Yapeo\n\nXXX XXX 000\nPlin\n0000003`;
+    expect(parseOcrText(t, TODAY)).toMatchObject({ amount: 1000, date: '2026-12-11', time: '18:06', counterparty: 'Ana Lucia Ramos Vega', method: 'yape', type: 'gasto' });
+  });
+  it('¡Te Yapearon! desde Plin: ingreso y sin el prefijo "Plin -"', () => {
+    const t = `6:30 e -: BN TE ull = (10\n\n— FRANCISCO\n\ne E RS BOLOGNESI\n\n¡Te Yapearon! E Compartir\n\nS/4.30\n\nPlin - Carla Beatriz Soto Ruiz\nB 13 dic. 2026 | ® 12:56 a. m.\n\nDATOS DE LA TRANSACCIÓN\n\nDestino Yape\n\nNro. de operación 0000004`;
+    expect(parseOcrText(t, TODAY)).toMatchObject({ amount: 430, date: '2026-12-13', time: '00:56', counterparty: 'Carla Beatriz Soto Ruiz', type: 'ingreso' });
+  });
+});

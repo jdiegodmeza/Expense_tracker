@@ -76,7 +76,8 @@ export function detectAmount(lines: string[]): number | undefined {
     // 3) La palabra clave en una línea y el monto en la siguiente (pantallas de Yape/banco)
     if (kw && i + 1 < lines.length) {
       const next = lines[i + 1];
-      const m = next.match(new RegExp(`^\\s*(?:${CURRENCY})?\\s*${NUMBER}\\s*$`, 'i'));
+      // El OCR a veces lee "S/10" como "s10".
+      const m = next.match(new RegExp(`^\\s*(?:${CURRENCY}|[sS](?=\\d))?\\s*${NUMBER}\\s*$`, 'i'));
       if (m) {
         const c = numberToCents(m[1]);
         if (c) cands.push({ cents: c, line: i + 1, score: 14 });
@@ -176,11 +177,29 @@ function clean(name: string): string {
       /\./.test(w) || /^(SAC|SA|EIRL|SRL|SAA|BCP|BBVA)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()).join(' '));
 }
 
+/** Quita el prefijo de la billetera: "Plin - Ana Díaz", "YC-PLIN-Camila Pic". */
+function stripWallet(line: string): string {
+  return line.replace(/^\W*(?:[A-Z]{2,4}\s*-\s*)?(?:plin|yape)\s*[-–:]\s*/i, '');
+}
+
 export function detectCounterparty(lines: string[]): string | undefined {
   // 0a) Detalle de movimiento en la app del banco: el comercio va justo antes de "Monto enviado".
   const sentLine = lines.findIndex((l) => /^\W*monto\s+(?:enviado|pagado|cargado)\b/i.test(l));
   if (sentLine > 0) {
-    for (let i = sentLine - 1; i >= Math.max(0, sentLine - 3); i--) if (looksLikeName(lines[i])) return clean(lines[i]);
+    for (let i = sentLine - 1; i >= Math.max(0, sentLine - 3); i--) {
+      const l = stripWallet(lines[i]);
+      if (looksLikeName(l)) return clean(l);
+    }
+  }
+  // 0a') Yape: el nombre va justo antes de la línea de la fecha ("11 dic. 2026 | 06:06 p. m.").
+  //      Es lo más fiable: el dibujo del encabezado a veces se lee como texto.
+  const isYape = lines.some((l) => /yapeaste|te\s+yape(?:aron|ó)/i.test(l));
+  if (isYape) {
+    const dateLine = lines.findIndex((l) => /\b\d{1,2}\s+[a-z]{3,}\.?\s+\d{4}\b/i.test(l));
+    if (dateLine > 0) {
+      const prev = stripWallet(lines[dateLine - 1]);
+      if (looksLikeName(prev)) return clean(prev);
+    }
   }
   // 0) Yape: el nombre va después de "¡Yapeaste!" / "¡Te yapearon!" y del monto
   //    (el OCR a veces no lee el "S/", así que el monto puede venir solo como "6.65").
@@ -254,6 +273,10 @@ export function parseOcrText(text: string, today = todayISO()): OcrResult {
   if (!r.kind && /detalle\s+de\s+movimiento/i.test(lower) && /monto\s+(?:enviado|pagado|cargado)/i.test(lower)) {
     r.kind = 'movimiento';
     r.method = /cr[eé]dito/i.test(lower) ? 'credito' : 'debito';
+    // El banco siempre muestra 2 decimales: "S/ 790" es S/ 7.90 con el punto perdido.
+    const sent = lines.findIndex((l) => /^\W*monto\s+(?:enviado|pagado|cargado)\b/i.test(l));
+    const m = sent >= 0 ? lines[sent + 1]?.match(/^\s*S\s*\/\s*(\d{3,})\s*$/i) : null;
+    if (m) r.amount = +m[1];
   }
   if (r.kind === 'yape') r.note = detectYapeNote(lines);
   if (!r.kind && /boleta|factura|ticket|ruc/i.test(lower)) r.kind = 'boleta';
