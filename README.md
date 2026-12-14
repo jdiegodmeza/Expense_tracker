@@ -60,6 +60,10 @@ Si la foto salió de lado, los botones **↺ / ↻** la giran y la vuelven a lee
 
 La imagen **no se guarda**: solo vive en memoria mientras estás en esa pantalla (para poder girarla) y se descarta al salir. Los archivos del OCR (motor y modelos `spa` y `eng`, ~5 MB descargados una vez) se copian a `public/ocr/` desde `node_modules` al correr `npm run dev` o `npm run build` (script `scripts/copy-ocr-assets.mjs`), así no dependen de ningún servicio externo.
 
+### Varias fotos a la vez
+
+En **Desde foto › Galería** puedes elegir varias imágenes (hasta 20). Se leen una por una en el celular y aparecen en una lista para revisar: cada fila trae monto, fecha, comercio y método, y ahí mismo eliges la categoría (o se sugiere la que usaste antes con ese comercio). **Editar** abre todos los campos. Las filas que parecen duplicadas (de un movimiento ya guardado o de otra imagen de la lista) empiezan sin marcar. **Guardar N movimientos** registra las marcadas. Las imágenes no se guardan.
+
 ## Respaldo
 
 Tus datos viven solo en el navegador donde usas la app. **Ajustes › Respaldo y exportación**:

@@ -11,6 +11,8 @@ import { useSettings } from '../../hooks';
 import type { OcrResult } from '../../ocr/parse';
 import { LOW_CONFIDENCE, readReceipt, type ReceiptReading, type Rotation } from '../../ocr/recognize';
 import { BackLink } from '../settings/BackLink';
+import { BATCH_MAX } from '../../domain/batch';
+import { BatchImport } from './BatchImport';
 import type { TxPrefill } from './TxForm';
 
 const KIND_LABEL: Record<NonNullable<OcrResult['kind']>, string> = {
@@ -41,6 +43,7 @@ export function PhotoImport() {
   const [reading, setReading] = useState<ReceiptReading | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [batch, setBatch] = useState<{ files: File[]; truncated: number } | null>(null);
 
   // Liberar la vista previa al cambiar de imagen o salir de la pantalla.
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -72,6 +75,17 @@ export function PhotoImport() {
     setPreview(URL.createObjectURL(f));
     setRotation(0);
     read(f, 0, true);
+  };
+
+  // Galería: con varias imágenes se pasa a la lista de revisión en lote.
+  const pickMany = (list: FileList | null) => {
+    const all = list ? [...list] : [];
+    if (all.length <= 1) return pick(all[0]);
+    if (galleryRef.current) galleryRef.current.value = '';
+    setFile(null);
+    setPreview(null);
+    setReading(null);
+    setBatch({ files: all.slice(0, BATCH_MAX), truncated: Math.max(0, all.length - BATCH_MAX) });
   };
 
   const rotate = (delta: 90 | -90) => {
@@ -119,9 +133,12 @@ export function PhotoImport() {
     <div className="page">
       <BackLink to="/registrar" label="Registrar" />
       <PageHeader title="Desde captura o foto" />
-      <p className="muted small">Sube una captura de Yape o de una transferencia, o toma una foto a un voucher de tarjeta (POS) o una boleta. La lectura se hace en tu celular y la imagen no se guarda.</p>
+      {batch ? (
+        <BatchImport files={batch.files} truncated={batch.truncated} onCancel={() => setBatch(null)} />
+      ) : (<>
+      <p className="muted small">Sube una captura de Yape o de una transferencia, o toma una foto a un voucher de tarjeta (POS) o una boleta. En la galería puedes elegir varias a la vez (hasta {BATCH_MAX}). La lectura se hace en tu celular y las imágenes no se guardan.</p>
 
-      <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
+      <input ref={galleryRef} type="file" accept="image/*" multiple hidden onChange={(e) => pickMany(e.target.files)} />
       {/* capture="environment" abre directo la cámara trasera (ideal para vouchers y boletas) */}
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => pick(e.target.files?.[0])} />
       <div className="actions">
@@ -195,6 +212,7 @@ export function PhotoImport() {
           </ul>
         </section>
       )}
+      </>)}
     </div>
   );
 }

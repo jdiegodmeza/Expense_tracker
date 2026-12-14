@@ -261,3 +261,12 @@ Con los datos de ejemplo ya tienes la tarjeta **Visa BCP** (línea S/ 6,000, cie
 - [ ] Al terminar, Inicio muestra **Primeros pasos**; cada paso se marca solo al hacerlo. La X la oculta; *Ajustes › Mostrar primeros pasos* la vuelve a mostrar.
 - [ ] **APK:** *Ajustes › Recordatorios* › activa los avisos (Android pide permiso) › **Enviar un aviso de prueba** debe llegar en 5 segundos aunque cierres la app. Con un pago recurrente que venza pronto, el contador muestra los avisos programados.
 - [ ] **Web:** *Ajustes › Recordatorios* explica que los avisos requieren la app de Android.
+
+## Varias fotos a la vez
+
+- [ ] En **Registrar › Desde foto › Galería**, elige 3 o más capturas o fotos. Aparece "Leyendo 1 de N…" y cada fila pasa de "En espera…" a sus datos.
+- [ ] Una foto tomada de costado aparece con la etiqueta **enderezada** y sus datos correctos.
+- [ ] Si eliges la misma captura dos veces (o una que ya registraste), esa fila dice **Posible duplicado** y empieza sin marcar.
+- [ ] Toca **Guardar** sin elegir categorías: las filas incompletas se marcan en rojo y no se guarda nada.
+- [ ] Elige las categorías (o usa **Editar** para cambiar monto, fecha, comercio, método o cuenta) y guarda: Historial muestra "Se guardaron N movimientos".
+- [ ] **Detener después de esta** deja de leer las que faltan; las ya leídas se pueden guardar.
