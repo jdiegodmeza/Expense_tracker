@@ -380,15 +380,12 @@ a.btn { text-decoration: none; text-align: center; }
 .stat-grid.two { margin-top: 4px; padding-top: 0; border-top: none; margin-bottom: 6px; }
 
 
-/* ===== Día de pago, recordatorios, guía de inicio ===== */
+/* ===== Día de pago, guía de inicio ===== */
 .radio-list { display: flex; flex-direction: column; gap: 8px; }
-.radio-row, .check-row, .switch-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.radio-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
 .radio-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
 .radio-row.checked { border-color: var(--primary); background: var(--primary-soft); }
-.radio-row input, .check-row input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--primary); flex: none; }
-.check-row { align-items: center; padding: 6px 0; }
-.switch-row { justify-content: space-between; align-items: center; }
-.switch-row input { width: 44px; height: 24px; accent-color: var(--primary); flex: none; }
+.radio-row input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--primary); flex: none; }
 .inline-field { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; }
 .inline-field input { max-width: 8rem; }
 .card.disabled { opacity: .55; }

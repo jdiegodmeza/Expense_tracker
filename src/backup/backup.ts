@@ -1,4 +1,3 @@
-import { isNative } from '../native';
 import { db, initDatabase } from '../db/db';
 import {
   METHOD_LABEL, TYPE_LABEL,
@@ -127,7 +126,6 @@ export function buildCsv(
  * Devuelve false si el usuario canceló el menú de compartir.
  */
 export async function saveFile(content: string, filename: string, mime: string, preferShare: boolean): Promise<boolean> {
-  if (isNative) return saveFileNative(content, filename, preferShare);
   const blob = new Blob([content], { type: mime });
   if (preferShare) {
     const file = new File([blob], filename, { type: mime });
@@ -152,30 +150,6 @@ export async function saveFile(content: string, filename: string, mime: string, 
   return true;
 }
 
-/**
- * En el APK no hay descargas del navegador: el archivo se guarda en Documentos/MisFinanzas
- * o se abre el menú Compartir de Android. Los plugins se cargan solo en el APK.
- */
-async function saveFileNative(content: string, filename: string, share: boolean): Promise<boolean> {
-  const { Directory, Encoding, Filesystem } = await import('@capacitor/filesystem');
-  if (!share) {
-    await Filesystem.writeFile({
-      path: `MisFinanzas/${filename}`, data: content, directory: Directory.Documents,
-      encoding: Encoding.UTF8, recursive: true,
-    });
-    return true;
-  }
-  const { Share } = await import('@capacitor/share');
-  const { uri } = await Filesystem.writeFile({ path: filename, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 });
-  try {
-    await Share.share({ title: filename, files: [uri], dialogTitle: 'Guardar o compartir' });
-    return true;
-  } catch (e) {
-    // El usuario cerró el menú sin elegir nada.
-    if (/cancel/i.test(String((e as Error).message))) return false;
-    throw e;
-  }
-}
 
 export const backupFilename = () => `mis-finanzas-respaldo-${todayISO()}.json`;
 export const csvFilename = () => `mis-finanzas-movimientos-${todayISO()}.csv`;

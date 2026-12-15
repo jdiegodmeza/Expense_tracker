@@ -9,7 +9,6 @@ import { loadSampleData } from '../../db/sample';
 import { ACCOUNT_KIND_LABEL, type Account } from '../../db/types';
 import { todayISO } from '../../domain/dates';
 import { PaydayPicker } from '../../components/PaydayPicker';
-import { isNative } from '../../native';
 import { useOcrPrep } from '../../ocr/useOcrPrep';
 import { useAccounts, useHolidaySet, useSettings } from '../../hooks';
 
@@ -49,7 +48,7 @@ export function Onboarding() {
 
       {/* Lector de fotos: se ofrece al empezar para que se descargue mientras configuras.
           En la app de Android ya viene incluido. */}
-      {step > 0 && !isNative && !ocrLater && (
+      {step > 0 && !ocrLater && (
         ocr.state === 'idle' || ocr.state === 'error' ? (
           <section className="card ocr-offer">
             <div className="inline-ico"><Camera size={20} aria-hidden="true" /><strong>Registrar gastos con una foto</strong></div>

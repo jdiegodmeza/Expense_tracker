@@ -1,4 +1,4 @@
-import { BellRing, CalendarDays, HardDriveDownload, Landmark, Lock, Repeat, Smartphone, Tags } from 'lucide-react';
+import { CalendarDays, HardDriveDownload, Landmark, Lock, Repeat, Smartphone, Tags } from 'lucide-react';
 import { Ico } from '../../components/Icon';
 import { useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
@@ -15,7 +15,6 @@ import { BackupSettings } from './BackupSettings';
 import { CategoriesSettings } from './CategoriesSettings';
 import { HolidaysSettings } from './HolidaysSettings';
 import { PinSettings } from './PinSettings';
-import { RemindersSettings } from './RemindersSettings';
 import { PaydayPicker } from '../../components/PaydayPicker';
 
 export function SettingsRoutes() {
@@ -28,7 +27,6 @@ export function SettingsRoutes() {
       <Route path="respaldo" element={<BackupSettings />} />
       <Route path="pin" element={<PinSettings />} />
       <Route path="app" element={<AppSettings />} />
-      <Route path="recordatorios" element={<RemindersSettings />} />
     </Routes>
   );
 }
@@ -50,7 +48,6 @@ function SettingsHome() {
         <Link to="categorias"><span><Ico as={Tags} /> Categorías</span> <span>›</span></Link>
         <Link to="feriados"><span><Ico as={CalendarDays} /> Feriados</span> <span>›</span></Link>
         <Link to="/pagos"><span><Ico as={Repeat} /> Pagos recurrentes</span> <span>›</span></Link>
-        <Link to="recordatorios"><span><Ico as={BellRing} /> Recordatorios</span> <span>{settings.reminders?.enabled ? 'Activados ›' : '›'}</span></Link>
         <Link to="respaldo"><span><Ico as={HardDriveDownload} /> Respaldo y exportación</span> <span>›</span></Link>
         <Link to="app"><span><Ico as={Smartphone} /> App: instalar y sin conexión</span> <span>›</span></Link>
         <Link to="pin"><span><Ico as={Lock} /> PIN de bloqueo</span> <span>{settings.pinHash ? 'Activado ›' : '›'}</span></Link>
