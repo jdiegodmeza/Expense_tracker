@@ -79,9 +79,22 @@ export async function restoreBackup(file: BackupFile, { keepPin = true } = {}): 
 
 // ---------- CSV para Excel en español ----------
 
-/** Escapa un valor para CSV con separador ";". */
+/**
+ * Inyección de fórmulas (CSV injection, OWASP): un texto como "=HYPERLINK(...)" o "+cmd|..."
+ * escrito como comercio o nota se ejecutaría como fórmula al abrir el CSV en Excel.
+ * Si empieza con = + - @ (o sus versiones de ancho completo), tabulación o retorno de carro,
+ * se antepone un apóstrofo para que Excel lo muestre como texto. Los montos ("-45.90") no se tocan.
+ */
+const FORMULA_START = /^[\s\u00a0]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\t\r]/;
+const PLAIN_NUMBER = /^-?\d+(?:\.\d+)?$/;
+
+export function neutralizeFormula(s: string): string {
+  return FORMULA_START.test(s) && !PLAIN_NUMBER.test(s) ? `'${s}` : s;
+}
+
+/** Escapa un valor para CSV con separador ";" y lo protege contra fórmulas. */
 export function csvCell(v: string | number | undefined | null): string {
-  const s = v == null ? '' : String(v);
+  const s = neutralizeFormula(v == null ? '' : String(v));
   return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

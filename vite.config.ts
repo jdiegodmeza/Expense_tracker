@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { CSP_META } from './security/csp.ts'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -16,6 +17,15 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    // CSP solo en el build: en desarrollo Vite inyecta estilos y scripts en línea para recargar al instante.
+    {
+      name: 'csp-meta',
+      apply: 'build',
+      transformIndexHtml: () => [
+        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP_META }, injectTo: 'head-prepend' },
+        { tag: 'meta', attrs: { name: 'referrer', content: 'no-referrer' }, injectTo: 'head-prepend' },
+      ],
+    },
     // HTTPS con certificado de prueba para abrirla desde el celular en la red local.
     // `npm run dev:http` (modo "http") lo desactiva.
     ...(mode === 'http' ? [] : [basicSsl()]),
