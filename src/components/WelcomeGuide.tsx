@@ -4,7 +4,6 @@ import type { LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../db/db';
 import type { Settings } from '../db/types';
-import { remindersSupported } from '../reminders/sync';
 
 export const PHOTO_USED_KEY = 'mf-photo-used';
 
@@ -38,17 +37,11 @@ export function WelcomeGuide({ settings }: { settings: Settings }) {
       text: 'En Registrar elige "Ingreso" arriba (sueldo, trabajos extra, transferencias recibidas). También funciona con la captura de un Yape recibido.',
       go: () => navigate('/registrar', { state: { prefill: { type: 'ingreso' } } }),
     },
-    remindersSupported
-      ? {
-        icon: BellRing, title: 'Activa los recordatorios', done: !!settings.reminders?.enabled,
-        text: 'Te avisamos en el celular 7 días antes, 3 días antes y el mismo día de cada pago recurrente.',
-        go: () => navigate('/ajustes/recordatorios'),
-      }
-      : {
-        icon: BellRing, title: 'Agrega tus pagos fijos', done: false,
-        text: 'Alquiler, suscripciones, mensualidades: en Ajustes › Pagos recurrentes. La campana de Inicio te avisa 3 días antes.',
-        go: () => navigate('/pagos'),
-      },
+    {
+      icon: BellRing, title: 'Agrega tus pagos fijos', done: false,
+      text: 'Alquiler, suscripciones, mensualidades: en Ajustes › Pagos recurrentes. La campana de Inicio te avisa 3 días antes.',
+      go: () => navigate('/pagos'),
+    },
     {
       icon: HardDriveDownload, title: 'Guarda un respaldo', done: !!settings.lastBackupAt,
       text: 'Tus datos viven solo en este celular. Guarda una copia en Drive de vez en cuando por si lo cambias o se borra el navegador.',

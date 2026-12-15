@@ -39,14 +39,7 @@ const ICON = {
   /** Cuadrado completo (iPhone recorta solo; maskable con el dibujo en la zona segura del 80%). */
   square: svg(`${grad()}<rect width="512" height="512" fill="url(#g)"/>${centered(1)}`),
   maskable: svg(`${grad()}<rect width="512" height="512" fill="url(#g)"/>${centered(0.8)}`),
-  /** Android adaptable: primer plano transparente; la zona segura es 66/108 del lienzo. */
-  foreground: svg(`${centered(0.6)}`),
-  /** Android antiguo (sin íconos adaptables): círculo y cuadrado redondeado. */
-  legacyRound: svg(`${grad()}<circle cx="256" cy="256" r="256" fill="url(#g)"/>${centered(0.82)}`),
-  legacy: svg(`${grad()}<rect width="512" height="512" rx="96" fill="url(#g)"/>${centered(0.9)}`),
 };
-const splash = (w, h) => svg(`${grad()}<rect width="${w}" height="${h}" fill="url(#g)"/>
-  <g transform="translate(${w / 2 - 256} ${h / 2 - 256}) translate(256 256) scale(${Math.min(w, h) * 0.32 / 512}) translate(-256 -256)">${centered(1)}</g>`, w, h);
 
 async function render(page, markup, out, w, h = w) {
   await page.setViewportSize({ width: w, height: h });
@@ -66,21 +59,6 @@ async function render(page, markup, out, w, h = w) {
   await render(page, ICON.maskable, path.join(pub, 'icons/maskable-512.png'), 512);
   await render(page, ICON.square, path.join(pub, 'icons/apple-touch-icon.png'), 180);
 
-  const res = path.join(ROOT, 'android/app/src/main/res');
-  const dens = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-  for (const [d, k] of Object.entries(dens)) {
-    await render(page, ICON.legacy, path.join(res, `mipmap-${d}/ic_launcher.png`), 48 * k);
-    await render(page, ICON.legacyRound, path.join(res, `mipmap-${d}/ic_launcher_round.png`), 48 * k);
-    await render(page, ICON.foreground, path.join(res, `mipmap-${d}/ic_launcher_foreground.png`), 108 * k);
-  }
-  // Pantallas de carga: mismo tamaño que las que ya existen.
-  const { imageSize } = { imageSize: (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; } };
-  for (const dir of fs.readdirSync(res).filter((x) => x.startsWith('drawable'))) {
-    const f = path.join(res, dir, 'splash.png');
-    if (!fs.existsSync(f)) continue;
-    const [w, h] = imageSize(f);
-    await render(page, splash(w, h), f, w, h);
-  }
   await browser.close();
   console.log('Íconos generados.');
 })();

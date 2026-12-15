@@ -18,11 +18,9 @@ export default defineConfig(({ mode }) => ({
     react(),
     // HTTPS con certificado de prueba para abrirla desde el celular en la red local.
     // `npm run dev:http` (modo "http") lo desactiva.
-    ...(mode === 'http' || mode === 'apk' ? [] : [basicSsl()]),
+    ...(mode === 'http' ? [] : [basicSsl()]),
     VitePWA({
       // Avisa cuando hay una versión nueva en lugar de recargar sola (no interrumpe un registro a medias).
-      // En el APK (`npm run build:apk`) no hace falta service worker: los archivos ya están dentro del APK.
-      disable: mode === 'apk',
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {

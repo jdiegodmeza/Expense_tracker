@@ -115,7 +115,6 @@ src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
 ├─ backup/      respaldo JSON, restauración y CSV
 ├─ security/    PIN: hash SHA-256 con sal e intentos fallidos
-├─ native.ts   detecta si corre como APK (Capacitor)
 ├─ pwa/         instalación, avisos de versión nueva y almacenamiento persistente
 ├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
 ├─ domain/      lógica pura con pruebas: dinero, fechas, feriados, periodos, saldos, resumen, duplicados, metas, pagos recurrentes, tarjetas de crédito
@@ -147,19 +146,17 @@ En el asistente y en *Ajustes › Día de pago* eliges cuándo te pagan:
 
 Un periodo mensual se nombra por el mes que financia el sueldo. Con día fijo, un pago antes del 15 financia ese mismo mes y desde el 15 el siguiente.
 
-## Recordatorios de pagos
+## Avisos de pagos
 
-*Ajustes › Recordatorios* (solo en la app de Android): avisos en el celular **7 días antes, 3 días antes y el mismo día** de cada pago recurrente, a la hora que elijas (9:00 por defecto), y opcionalmente del pago de tus tarjetas de crédito. Los programa el propio celular (notificaciones locales): llegan con la app cerrada y sin internet, sin servidores. Se reprograman solos al cambiar un pago o marcarlo como pagado.
-
-En la versión web no es posible: el navegador no permite programar avisos a una hora si la app no está abierta (eso requeriría un servidor de notificaciones). Ahí la campana de Inicio avisa a 3 días.
+La campana de Inicio avisa de los pagos recurrentes y de tarjetas que vencen en 3 días o menos. No hay notificaciones en el celular: el navegador no permite programar avisos a una hora si la app no está abierta (eso requeriría un servidor de notificaciones).
 
 ## Primeros pasos
 
-Al terminar el asistente, Inicio muestra una guía (registrar un gasto a mano, con foto, un ingreso, recordatorios y respaldo) que se marca sola a medida que la usas. Se oculta con la X y se vuelve a mostrar en *Ajustes › Mostrar primeros pasos*. El asistente también ofrece descargar el lector de fotos al empezar.
+Al terminar el asistente, Inicio muestra una guía (registrar un gasto a mano, con foto, un ingreso, pagos fijos y respaldo) que se marca sola a medida que la usas. Se oculta con la X y se vuelve a mostrar en *Ajustes › Mostrar primeros pasos*. El asistente también ofrece descargar el lector de fotos al empezar.
 
 ## iPhone
 
-Funciona en Safari (y en Chrome, Firefox o Edge de iPhone, que usan el mismo motor de Safari). Para instalarla: **Compartir › Agregar a inicio**, *antes* de registrar datos, porque en iPhone la app instalada guarda sus datos aparte de Safari. Los recordatorios del celular y el APK son solo para Android.
+Funciona en Safari (y en Chrome, Firefox o Edge de iPhone, que usan el mismo motor de Safari). Para instalarla: **Compartir › Agregar a inicio**, *antes* de registrar datos, porque en iPhone la app instalada guarda sus datos aparte de Safari. En iPhone no hay notificaciones; la campana de Inicio sí funciona.
 
 ## Versión de escritorio
 
@@ -173,13 +170,13 @@ La misma app se adapta a pantallas grandes, sin instalar nada aparte:
 
 ## Ícono de la app
 
-El ícono (billetera con una moneda "S/") se genera con un script, para web y Android a la vez:
+El ícono (billetera con una moneda "S/") se genera con un script:
 
 ```bash
 node scripts/icon/generate.cjs
 ```
 
-Escribe `public/favicon.svg`, los PNG de `public/icons/`, los íconos `mipmap-*` de Android y las pantallas de inicio (`splash.png`). Necesita Playwright con Chromium. Para cambiar el diseño, edita el SVG dentro de `scripts/icon/generate.cjs`. El trazo de "S/" sale de la fuente Inter con `scripts/icon/glyphs.py` (requiere `fonttools`) y queda guardado en `glyph.json`.
+Escribe `public/favicon.svg` y los PNG de `public/icons/`. Necesita Playwright con Chromium. Para cambiar el diseño, edita el SVG dentro de `scripts/icon/generate.cjs`. El trazo de "S/" sale de la fuente Inter con `scripts/icon/glyphs.py` (requiere `fonttools`) y queda guardado en `glyph.json`.
 
 ## Despliegue
 
@@ -208,38 +205,6 @@ tailscale serve --bg 80
 ```
 
 `tailscale serve` muestra una dirección `https://<nombre>.<tu-tailnet>.ts.net` con certificado válido: ábrela en Chrome con Tailscale conectado en el celular. Para actualizar: `bash /opt/finanzas/scripts/deploy-server.sh`.
-
-## App de Android (APK)
-
-Además de la PWA, GitHub compila un **APK** en cada cambio a `main` (workflow `.github/workflows/android.yml`, con [Capacitor](https://capacitorjs.com)). La app y la lectura de fotos van dentro del APK, así funciona sin conexión desde el primer momento.
-
-- **Descargar:** en el repositorio, **Releases › apk-latest › mis-finanzas.apk** (desde el celular).
-- **Instalar:** abre el archivo descargado. La primera vez Android pide permitir *Instalar apps desconocidas* para Chrome o Archivos.
-- **Actualizar:** descarga el APK nuevo e instálalo encima: tus datos se conservan. Las actualizaciones no son automáticas.
-- **Datos:** el APK guarda sus datos aparte de la PWA y del navegador. Para pasarlos, usa **Respaldo** y **Restaurar**. Si desinstalas el APK, sus datos se borran.
-- **Respaldos en el APK:** *Descargar archivo* guarda en **Documentos/MisFinanzas**; *Guardar en Drive o compartir* abre el menú Compartir de Android.
-
-### Firma (una sola vez)
-
-Para que cada APK nuevo se pueda instalar encima del anterior, todos deben firmarse con la **misma llave**. Se guarda en **Settings › Secrets and variables › Actions** del repositorio (nunca en el código):
-
-| Secreto | Contenido |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | el archivo de la llave (`.jks`) en base64 |
-| `ANDROID_KEYSTORE_PASSWORD` | contraseña de la llave |
-| `ANDROID_KEY_ALIAS` | alias de la llave |
-| `ANDROID_KEY_PASSWORD` | contraseña del alias |
-
-Sin esos secretos el workflow genera un APK de prueba (*debug*) que no se puede actualizar encima. Guarda una copia de la llave en un lugar seguro: si la pierdes, tendrás que desinstalar la app (haz un respaldo antes) e instalar una firmada con una llave nueva.
-
-### Compilar el APK en tu computadora (opcional)
-
-Necesitas Node.js 24, Java 21 y Android Studio (con el SDK de Android):
-
-```bash
-npm run build:apk          # compila la web en modo "apk" y la copia a android/
-npx cap open android       # abre el proyecto en Android Studio › Build › Build APK
-```
 
 ## Instalar en Android
 
