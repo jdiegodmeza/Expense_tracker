@@ -1,8 +1,0 @@
-{
-	"appId": "io.github.jdiegodmeza.misfinanzas",
-	"appName": "Mis Finanzas",
-	"webDir": "dist",
-	"android": {
-		"allowMixedContent": false
-	}
-}
