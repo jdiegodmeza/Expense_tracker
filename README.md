@@ -70,7 +70,7 @@ Tus datos viven solo en el navegador donde usas la app. **Ajustes › Respaldo y
 
 - **Guardar en Drive o compartir / Descargar archivo:** crea un respaldo completo en JSON (cuentas, movimientos, categorías, feriados, metas, deseos, recurrentes y ajustes).
 - **Restaurar respaldo:** reemplaza todos los datos del dispositivo por los del archivo. En un celular nuevo, usa **"Restaurar un respaldo"** en la pantalla de bienvenida.
-- **Exportar movimientos (CSV):** para Excel, con separador `;`, UTF-8 con BOM y montos con punto decimal.
+- **Exportar movimientos (CSV):** para Excel, con separador `;`, UTF-8 con BOM y montos con punto decimal. Los textos que Excel ejecutaría como fórmula (`=`, `+`, `-`, `@`) se guardan con un apóstrofo delante.
 - Si pasan más de 7 días sin respaldo, Inicio muestra un recordatorio.
 
 ## Ahorro, metas y lista de deseos
@@ -113,7 +113,7 @@ Agrega tu tarjeta en **Ajustes › Cuentas** con el tipo **Tarjeta de crédito**
 ```
 src/
 ├─ db/          base de datos (Dexie), tipos, categorías por defecto, datos de ejemplo
-├─ backup/      respaldo JSON, restauración y CSV
+├─ backup/      respaldo JSON, restauración y CSV (protegido contra fórmulas)
 ├─ security/    PIN: hash SHA-256 con sal e intentos fallidos
 ├─ pwa/         instalación, avisos de versión nueva y almacenamiento persistente
 ├─ ocr/         preprocesado de imagen, lectura con Tesseract.js y detección de datos
@@ -204,6 +204,13 @@ bash /opt/finanzas/scripts/deploy-server.sh /var/www/html
 tailscale serve --bg 80
 ```
 
+Para activar las cabeceras de seguridad (CSP completa, sin incrustación en otras páginas, etc.):
+
+```bash
+cp /opt/finanzas/scripts/nginx/finanzas.conf /etc/nginx/sites-available/default
+nginx -t && systemctl reload nginx
+```
+
 `tailscale serve` muestra una dirección `https://<nombre>.<tu-tailnet>.ts.net` con certificado válido: ábrela en Chrome con Tailscale conectado en el celular. Para actualizar: `bash /opt/finanzas/scripts/deploy-server.sh`.
 
 ## Instalar en Android
@@ -212,3 +219,7 @@ tailscale serve --bg 80
 2. Toca **Ajustes › App › Instalar app**, o el menú **⋮ › Agregar a la pantalla principal / Instalar app**.
 3. Aparece el ícono **Finanzas** en tu pantalla de inicio. Se abre a pantalla completa y funciona sin conexión.
 4. Recomendado: activa el **PIN** (Ajustes › PIN de bloqueo) y haz un **respaldo** semanal.
+
+## Seguridad
+
+CSP, cabeceras HTTP, protección del CSV y su relación con ISO/IEC 27001: ver [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
